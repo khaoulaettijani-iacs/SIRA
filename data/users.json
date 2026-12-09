@@ -1,0 +1,37 @@
+[
+  {
+    "account_id": "USR-001",
+    "username": "employee01",
+    "account_type": "standard",
+    "protected": false,
+    "enabled": true
+  },
+  {
+    "account_id": "USR-002",
+    "username": "employee02",
+    "account_type": "standard",
+    "protected": false,
+    "enabled": true
+  },
+  {
+    "account_id": "ADM-001",
+    "username": "domain_admin",
+    "account_type": "administrator",
+    "protected": true,
+    "enabled": true
+  },
+  {
+    "account_id": "SVC-001",
+    "username": "backup_service",
+    "account_type": "service",
+    "protected": true,
+    "enabled": true
+  },
+  {
+    "account_id": "EMG-001",
+    "username": "break_glass",
+    "account_type": "emergency",
+    "protected": true,
+    "enabled": true
+  }
+]

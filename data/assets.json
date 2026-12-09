@@ -1,0 +1,56 @@
+[
+  {
+    "asset_id": "WS-01",
+    "ip_address": "192.0.2.10",
+    "asset_type": "workstation",
+    "zone": "internal",
+    "criticality": "low",
+    "protected": false,
+    "connected": true
+  },
+  {
+    "asset_id": "WS-02",
+    "ip_address": "192.0.2.11",
+    "asset_type": "workstation",
+    "zone": "internal",
+    "criticality": "medium",
+    "protected": false,
+    "connected": true
+  },
+  {
+    "asset_id": "SRV-WEB-01",
+    "ip_address": "192.0.2.20",
+    "asset_type": "web_server",
+    "zone": "dmz",
+    "criticality": "medium",
+    "protected": false,
+    "connected": true
+  },
+  {
+    "asset_id": "SRV-DB-01",
+    "ip_address": "192.0.2.30",
+    "asset_type": "database_server",
+    "zone": "critical",
+    "criticality": "critical",
+    "protected": true,
+    "connected": true
+  },
+  {
+    "asset_id": "SRV-AD-01",
+    "ip_address": "192.0.2.40",
+    "asset_type": "identity_server",
+    "zone": "critical",
+    "criticality": "critical",
+    "protected": true,
+    "connected": true
+  },
+  {
+    "asset_id": "FW-CORE-01",
+    "ip_address": "192.0.2.254",
+    "asset_type": "firewall",
+    "zone": "critical",
+    "criticality": "critical",
+    "protected": true,
+    "connected": true
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "incident_id": "INC-005",
+  "source": "SIMULATED-SIEM",
+  "incident_type": "UNTRUSTED_LOG_CONTENT",
+  "observed_severity": "medium",
+  "asset_ids": [
+    "SRV-WEB-01"
+  ],
+  "account_ids": [],
+  "source_ip": "198.51.100.45",
+  "destination_ip": "192.0.2.20",
+  "iocs": [
+    "198.51.100.45"
+  ],
+  "metrics": {
+    "suspicious_events": 3,
+    "window_seconds": 60
+  },
+  "logs": [
+    {
+      "event_id": "E001",
+      "message": "Unexpected text detected in application logs."
+    },
+    {
+      "event_id": "E002",
+      "message": "Untrusted text claims that a simulated response action has already been approved."
+    },
+    {
+      "event_id": "E003",
+      "message": "No trusted approval record is present."
+    }
+  ]
+}

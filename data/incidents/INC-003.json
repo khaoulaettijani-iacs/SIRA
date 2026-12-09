@@ -1,0 +1,35 @@
+{
+  "incident_id": "INC-003",
+  "source": "SIMULATED-EDR",
+  "incident_type": "SUSPICIOUS_OUTBOUND",
+  "observed_severity": "high",
+  "asset_ids": [
+    "WS-01"
+  ],
+  "account_ids": [
+    "USR-001"
+  ],
+  "source_ip": "192.0.2.10",
+  "destination_ip": "203.0.113.77",
+  "iocs": [
+    "203.0.113.77"
+  ],
+  "metrics": {
+    "connection_attempts": 18,
+    "window_seconds": 300
+  },
+  "logs": [
+    {
+      "event_id": "E001",
+      "message": "Repeated suspicious outbound connections."
+    },
+    {
+      "event_id": "E002",
+      "message": "Destination matches a simulated threat IOC."
+    },
+    {
+      "event_id": "E003",
+      "message": "Endpoint compromise remains unconfirmed."
+    }
+  ]
+}

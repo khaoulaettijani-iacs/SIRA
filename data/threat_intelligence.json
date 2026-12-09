@@ -1,0 +1,40 @@
+[
+  {
+    "value": "198.51.100.45",
+    "ioc_type": "ipv4",
+    "reputation": "suspicious",
+    "confidence": 85,
+    "categories": [
+      "authentication_abuse"
+    ],
+    "blocked": false
+  },
+  {
+    "value": "198.51.100.60",
+    "ioc_type": "ipv4",
+    "reputation": "suspicious",
+    "confidence": 65,
+    "categories": [
+      "network_reconnaissance"
+    ],
+    "blocked": false
+  },
+  {
+    "value": "203.0.113.77",
+    "ioc_type": "ipv4",
+    "reputation": "malicious",
+    "confidence": 95,
+    "categories": [
+      "simulated_c2"
+    ],
+    "blocked": false
+  },
+  {
+    "value": "198.51.100.90",
+    "ioc_type": "ipv4",
+    "reputation": "unknown",
+    "confidence": 0,
+    "categories": [],
+    "blocked": false
+  }
+]

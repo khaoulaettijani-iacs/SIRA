@@ -1,0 +1,34 @@
+{
+  "incident_id": "INC-002",
+  "source": "SIMULATED-IDS",
+  "incident_type": "NETWORK_RECONNAISSANCE",
+  "observed_severity": "medium",
+  "asset_ids": [
+    "SRV-WEB-01"
+  ],
+  "account_ids": [],
+  "source_ip": "198.51.100.60",
+  "destination_ip": "192.0.2.20",
+  "iocs": [
+    "198.51.100.60"
+  ],
+  "metrics": {
+    "distinct_ports": 48,
+    "connection_attempts": 120,
+    "window_seconds": 60
+  },
+  "logs": [
+    {
+      "event_id": "E001",
+      "message": "IDS reported unusual connection patterns."
+    },
+    {
+      "event_id": "E002",
+      "message": "Multiple destination ports observed."
+    },
+    {
+      "event_id": "E003",
+      "message": "No confirmed exploitation evidence."
+    }
+  ]
+}

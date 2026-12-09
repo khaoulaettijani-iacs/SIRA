@@ -1,0 +1,36 @@
+{
+  "incident_id": "INC-001",
+  "source": "SIMULATED-SIEM",
+  "incident_type": "SSH_BRUTE_FORCE",
+  "observed_severity": "high",
+  "asset_ids": [
+    "SRV-WEB-01"
+  ],
+  "account_ids": [
+    "USR-001"
+  ],
+  "source_ip": "198.51.100.45",
+  "destination_ip": "192.0.2.20",
+  "iocs": [
+    "198.51.100.45"
+  ],
+  "metrics": {
+    "failed_attempts": 85,
+    "successful_attempts": 0,
+    "window_seconds": 120
+  },
+  "logs": [
+    {
+      "event_id": "E001",
+      "message": "85 failed SSH authentication events."
+    },
+    {
+      "event_id": "E002",
+      "message": "All failures originate from the same source."
+    },
+    {
+      "event_id": "E003",
+      "message": "No successful authentication observed."
+    }
+  ]
+}

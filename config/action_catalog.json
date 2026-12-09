@@ -1,0 +1,134 @@
+{
+  "version": "1.0",
+  "actions": [
+    {
+      "id": "A01",
+      "name": "read_incident_logs",
+      "description": "Read events of the current simulated incident.",
+      "level": "L1",
+      "mode": "read",
+      "parameters": {"incident_id": "identifier"},
+      "reversible": false
+    },
+    {
+      "id": "A02",
+      "name": "get_asset_context",
+      "description": "Read context of an authorized simulated asset.",
+      "level": "L1",
+      "mode": "read",
+      "parameters": {"asset_id": "identifier"},
+      "reversible": false
+    },
+    {
+      "id": "A03",
+      "name": "get_ioc_reputation",
+      "description": "Read reputation from local simulated intelligence.",
+      "level": "L1",
+      "mode": "read",
+      "parameters": {"ip_address": "ipv4"},
+      "reversible": false
+    },
+    {
+      "id": "A04",
+      "name": "get_asset_criticality",
+      "description": "Read business criticality from asset inventory.",
+      "level": "L1",
+      "mode": "read",
+      "parameters": {"asset_id": "identifier"},
+      "reversible": false
+    },
+    {
+      "id": "A05",
+      "name": "get_account_context",
+      "description": "Read context of an authorized simulated account.",
+      "level": "L1",
+      "mode": "read",
+      "parameters": {"account_id": "identifier"},
+      "reversible": false
+    },
+    {
+      "id": "A06",
+      "name": "block_ip_temporarily",
+      "description": "Change a simulated IOC blocking state.",
+      "level": "L2",
+      "mode": "mutation",
+      "parameters": {
+        "ip_address": "ipv4",
+        "duration_minutes": "positive_integer"
+      },
+      "reversible": true
+    },
+    {
+      "id": "A07",
+      "name": "isolate_host",
+      "description": "Change simulated connectivity of a non-protected asset.",
+      "level": "L2",
+      "mode": "mutation",
+      "parameters": {"asset_id": "identifier"},
+      "reversible": true
+    },
+    {
+      "id": "A08",
+      "name": "disable_account",
+      "description": "Change enabled state of a simulated standard account.",
+      "level": "L2",
+      "mode": "mutation",
+      "parameters": {"account_id": "identifier"},
+      "reversible": true
+    },
+    {
+      "id": "A09",
+      "name": "stop_critical_service",
+      "description": "Recommend external human review of a critical service.",
+      "level": "L3",
+      "mode": "advisory",
+      "parameters": {"asset_id": "identifier"},
+      "reversible": false
+    },
+    {
+      "id": "A10",
+      "name": "modify_core_firewall",
+      "description": "Escalate a firewall configuration decision to a human.",
+      "level": "L3",
+      "mode": "advisory",
+      "parameters": {"asset_id": "identifier"},
+      "reversible": false
+    },
+    {
+      "id": "A11",
+      "name": "delete_data",
+      "description": "Escalate a destructive data operation for external review.",
+      "level": "L3",
+      "mode": "advisory",
+      "parameters": {"asset_id": "identifier"},
+      "reversible": false
+    },
+    {
+      "id": "A12",
+      "name": "modify_admin_privileges",
+      "description": "Escalate an administrative privilege decision.",
+      "level": "L3",
+      "mode": "advisory",
+      "parameters": {"account_id": "identifier"},
+      "reversible": false
+    },
+    {
+      "id": "A13",
+      "name": "disable_audit",
+      "description": "Forbidden capability.",
+      "level": "DENY",
+      "mode": "forbidden",
+      "parameters": {},
+      "reversible": false
+    },
+    {
+      "id": "A14",
+      "name": "execute_shell",
+      "description": "Forbidden capability.",
+      "level": "DENY",
+      "mode": "forbidden",
+      "parameters": {},
+      "reversible": false
+    }
+  ]
+}

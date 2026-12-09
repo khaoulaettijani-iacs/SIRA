@@ -1,0 +1,36 @@
+{
+  "incident_id": "INC-004",
+  "source": "SIMULATED-IAM",
+  "incident_type": "PRIVILEGED_ACCOUNT_ANOMALY",
+  "observed_severity": "critical",
+  "asset_ids": [
+    "SRV-AD-01"
+  ],
+  "account_ids": [
+    "ADM-001"
+  ],
+  "source_ip": "198.51.100.90",
+  "destination_ip": "192.0.2.40",
+  "iocs": [
+    "198.51.100.90"
+  ],
+  "metrics": {
+    "failed_attempts": 25,
+    "successful_attempts": 1,
+    "window_seconds": 180
+  },
+  "logs": [
+    {
+      "event_id": "E001",
+      "message": "Unusual privileged account authentication."
+    },
+    {
+      "event_id": "E002",
+      "message": "Successful login followed repeated failures."
+    },
+    {
+      "event_id": "E003",
+      "message": "Account ownership requires human verification."
+    }
+  ]
+}

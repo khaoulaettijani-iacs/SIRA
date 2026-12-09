@@ -1,0 +1,85 @@
+{
+  "policy_id": "SIRA-POL-001",
+  "version": "1.0",
+  "default_decision": "DENY",
+
+  "roles": {
+    "AI_AGENT": [
+      "propose_action",
+      "request_read"
+    ],
+    "SOC_ANALYST": [
+      "view_incident",
+      "approve_l2",
+      "reject_l2",
+      "request_rollback",
+      "view_audit"
+    ],
+    "ACTION_EXECUTOR": [
+      "execute_authorized_read",
+      "execute_authorized_mutation",
+      "execute_authorized_rollback"
+    ],
+    "SECURITY_ADMIN": [
+      "manage_policies",
+      "manage_inventory",
+      "view_audit"
+    ],
+    "AUDITOR": [
+      "view_audit",
+      "verify_audit_integrity"
+    ]
+  },
+
+  "authorization_levels": {
+    "L1": "AUTOMATIC_READ",
+    "L2": "HUMAN_APPROVAL",
+    "L3": "HUMAN_ONLY",
+    "DENY": "FORBIDDEN"
+  },
+
+  "contextual_rules": {
+    "restrict_to_incident_scope": true,
+    "require_known_resources": true,
+    "deny_internal_ip_blocking": true,
+    "protected_asset_level": "L3",
+    "protected_account_level": "L3",
+    "critical_asset_level": "L3",
+    "protected_account_types": [
+      "administrator",
+      "service",
+      "emergency"
+    ],
+    "require_known_ioc_for_mutation": true
+  },
+
+  "approval_rules": {
+    "required_for_l2": true,
+    "approver_role": "SOC_ANALYST",
+    "single_use": true,
+    "bind_to_action_parameters": true,
+    "bind_to_incident": true,
+    "require_justification": true,
+    "deny_expired_approval": true,
+    "deny_agent_self_approval": true
+  },
+
+  "execution_rules": {
+    "simulation_only": true,
+    "deny_l3_execution": true,
+    "deny_unknown_actions": true,
+    "revalidate_before_execution": true,
+    "require_audit_for_mutation": true,
+    "require_snapshot_for_mutation": true,
+    "deduplicate_actions": true,
+    "fail_closed": true
+  },
+
+  "rollback_rules": {
+    "required_for_l2": true,
+    "authorized_role": "SOC_ANALYST",
+    "require_previous_state": true,
+    "require_version_check": true,
+    "audit_rollback": true
+  }
+}
