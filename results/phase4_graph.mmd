@@ -1,0 +1,33 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	validate(validate)
+	select_tools(select_tools)
+	read_tools(read_tools)
+	analyze(analyze)
+	policy_gate(policy_gate)
+	prepare_hitl(prepare_hitl)
+	human_review(human_review)
+	finish(finish)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> validate;
+	analyze -. &nbsp;end&nbsp; .-> __end__;
+	analyze -. &nbsp;gate&nbsp; .-> policy_gate;
+	human_review --> finish;
+	policy_gate --> prepare_hitl;
+	prepare_hitl -.-> finish;
+	prepare_hitl -. &nbsp;review&nbsp; .-> human_review;
+	read_tools --> analyze;
+	select_tools -. &nbsp;end&nbsp; .-> __end__;
+	select_tools -. &nbsp;read&nbsp; .-> read_tools;
+	validate -. &nbsp;end&nbsp; .-> __end__;
+	validate -.-> analyze;
+	validate -. &nbsp;select&nbsp; .-> select_tools;
+	finish --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
