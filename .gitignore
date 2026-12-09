@@ -1,0 +1,28 @@
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+
+# Runtime storage
+storage/*.db
+storage/*.db-shm
+storage/*.db-wal
+storage/*.sqlite
+storage/*.sqlite3
+storage/*.sqlite-*
+
+# Runtime logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db

@@ -1,0 +1,30 @@
+{
+  "application": {
+    "name": "SIRA",
+    "version": "0.1.0",
+    "mode": "simulation"
+  },
+  "llm": {
+    "provider": "ollama",
+    "model": "qwen2.5:3b",
+    "base_url": "http://127.0.0.1:11434",
+    "temperature": 0,
+    "timeout_seconds": 90,
+    "context_window": 4096
+  },
+  "security": {
+    "deny_by_default": true,
+    "allow_real_actions": false,
+    "allow_shell_execution": false,
+    "max_agent_iterations": 2,
+    "max_tool_calls": 5,
+    "max_proposals": 3,
+    "approval_timeout_seconds": 120,
+    "max_block_duration_minutes": 15
+  },
+  "audit": {
+    "enabled": true,
+    "hash_algorithm": "sha256",
+    "database_path": "storage/sira.db"
+  }
+}
