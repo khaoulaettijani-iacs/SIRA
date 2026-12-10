@@ -17,6 +17,7 @@ from core.tools import ReadTools, READ_PARAMETERS
 
 class AgentState(TypedDict, total=False):
     incident_id: str
+    run_id: str
     incident: dict
     risk: dict
     status: str
@@ -113,7 +114,7 @@ class SIRAAgent:
         except Exception:
             key = None
         if key is not None and key in seen:
-            result = {'action': str(name)[:64], 'decision': 'SKIPPED', 'reason': 'Duplicate read request'}
+            result = {'action': str(name)[:64], 'parameters': args, 'decision': 'SKIPPED', 'reason': 'Duplicate read request'}
         elif not isinstance(name, str) or not isinstance(args, dict):
             result = {'action': 'invalid', 'decision': 'DENY', 'reason': 'Malformed read request'}
         else:
@@ -213,7 +214,7 @@ class SIRAAgent:
 
     def start(self, incident_id):
         thread_id = str(uuid4())
-        state = {'incident_id':incident_id,'status':'NEW','llm_calls':0,'tool_attempts':0,'dropped_calls':0,
+        state = {'incident_id':incident_id,'run_id':thread_id,'status':'NEW','llm_calls':0,'tool_attempts':0,'dropped_calls':0,
                  'calls':[],'observations':[],'seen_reads':[],'decisions':[],'requests':[],'approvals':[],'trace':[]}
         with self._lock:
             return thread_id, self.graph.invoke(state, config=self.config(thread_id))

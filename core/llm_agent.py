@@ -45,16 +45,16 @@ class LocalLLMAgent:
         return calls
 
     def analyze(self, incident, risk, observations):
-        catalog = [{'name': a.name, 'parameters': a.parameters, 'description': a.description}
+        catalog = [{'name': a.name, 'parameters': a.parameters, 'description': a.description, 'minimum_level': a.level}
                    for a in self.refs.actions.values() if a.level in {'L1', 'L2', 'L3'}]
         result = self.analyzer.invoke(self._messages(
             'Produce a structured incident analysis and at most three proposals. '
-            'Use exact catalog action names and parameter keys. Use event IDs from the incident. '
-            'Prefer a relevant temporary simulated containment proposal only when justified; '
+            'Use exact catalog action names and parameter keys. evidence_ids must contain only values from allowed_event_ids, never asset or account IDs. '
+            'Consider an unexecuted L2 simulated containment recommendation when justified by observations; '
             'otherwise recommend investigation. L3 is advice for human review only. '
             'Do not repeat a read already completed unless necessary.',
             {'incident': incident, 'deterministic_risk': risk, 'read_observations': observations,
-             'action_catalog': catalog}))
+             'action_catalog': catalog, 'allowed_event_ids': [e['event_id'] for e in incident['logs']]}))
         if result is None:
             raise ValueError('No structured analysis returned.')
         return result.model_dump() if isinstance(result, IncidentAnalysis) else result
