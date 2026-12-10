@@ -25,8 +25,8 @@ class RuntimeReadTools(ReadTools):
         return result
 
 class PersistentSIRAAgent(SIRAAgent):
-    def __init__(self,refs=None,model=None,clock=None,db_path=None):
-        super().__init__(refs=refs,model=model,clock=clock)
+    def __init__(self,refs=None,model=None,clock=None,db_path=None,checkpointer=None):
+        super().__init__(refs=refs,model=model,clock=clock,checkpointer=checkpointer)
         self.db=Database(self.refs,db_path)
         self.audit=AuditLogger(self.db)
         self.approvals=PersistentApprovalManager(self.policy,self.db,clock=clock)

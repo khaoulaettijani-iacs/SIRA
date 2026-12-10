@@ -36,7 +36,7 @@ class AgentState(TypedDict, total=False):
 
 
 class SIRAAgent:
-    def __init__(self, refs=None, model=None, clock=None):
+    def __init__(self, refs=None, model=None, clock=None, checkpointer=None):
         self.refs = refs if refs is not None else ReferenceData()
         self.policy = PolicyEngine(self.refs)
         self.approvals = ApprovalManager(self.policy, clock=clock)
@@ -67,7 +67,7 @@ class SIRAAgent:
         g.add_conditional_edges('prepare_hitl', lambda s: 'review' if s['requests'] else 'finish', {'review': 'human_review', 'finish': 'finish'})
         g.add_edge('human_review', 'finish')
         g.add_edge('finish', END)
-        self.graph = g.compile(checkpointer=InMemorySaver())
+        self.graph = g.compile(checkpointer=checkpointer if checkpointer is not None else InMemorySaver())
 
     @staticmethod
     def _trace(s, label):

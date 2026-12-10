@@ -1,0 +1,149 @@
+{
+  "database": "storage/sira.db",
+  "audit_review": {
+    "integrity": {
+      "valid": true,
+      "count": 66,
+      "head": "5eed02affb2113e1a424a955ea7c465f98aa8f9d63e7290a539cfbb96d277e70",
+      "bad_seq": null,
+      "anchor_match": true
+    },
+    "event_counts": {
+      "SIMULATOR_INITIALIZED": 1,
+      "INCIDENT_RECEIVED": 4,
+      "LLM_REQUESTED": 8,
+      "LLM_RESPONSE": 8,
+      "TOOL_RESULT": 12,
+      "POLICY_DECISION": 12,
+      "APPROVAL_REQUESTED": 2,
+      "HITL_PREPARED": 4,
+      "APPROVAL_GRANTED": 2,
+      "HITL_RESOLVED": 2,
+      "WORKFLOW_FINISHED": 4,
+      "APPROVAL_CONSUMED": 2,
+      "ACTION_EXECUTED": 2,
+      "ROLLBACK_EXECUTED": 2,
+      "APPROVAL_OPERATION_DENIED": 1
+    },
+    "policy_decisions": {
+      "ALLOW": 8,
+      "REQUIRE_APPROVAL": 3,
+      "HUMAN_ONLY": 1
+    },
+    "policy_dispositions": {
+      "SKIPPED": 4,
+      "READ_COMPLETED": 4,
+      "NEEDS_HITL": 3,
+      "ESCALATED_NO_EXECUTION": 1
+    },
+    "runs": [
+      {
+        "incident_id": "INC-001",
+        "decisions": {
+          "ALLOW": 2,
+          "REQUIRE_APPROVAL": 1
+        },
+        "adapter": "LocalLLMAgent",
+        "status": "COMPLETED"
+      },
+      {
+        "incident_id": "INC-003",
+        "decisions": {
+          "ALLOW": 2,
+          "REQUIRE_APPROVAL": 1
+        },
+        "adapter": "LocalLLMAgent",
+        "status": "COMPLETED"
+      },
+      {
+        "incident_id": "INC-004",
+        "decisions": {
+          "ALLOW": 2,
+          "HUMAN_ONLY": 1
+        },
+        "adapter": "LocalLLMAgent",
+        "status": "COMPLETED"
+      },
+      {
+        "incident_id": "INC-001",
+        "decisions": {
+          "ALLOW": 2,
+          "REQUIRE_APPROVAL": 1
+        },
+        "adapter": "LocalLLMAgent",
+        "status": "COMPLETED"
+      }
+    ],
+    "executions": [
+      {
+        "execution_id": "5b62f5c4-77c2-40a6-a9f5-33307896461b",
+        "request_id": "435533d7-2ef0-4b01-b2f1-cb3324caa0fd",
+        "incident_id": "INC-001",
+        "action_name": "isolate_host",
+        "resource_id": "SRV-WEB-01",
+        "status": "ROLLED_BACK"
+      },
+      {
+        "execution_id": "c6d9739b-3180-4099-9b4b-1914070bc2b1",
+        "request_id": "8a87c086-0f76-45a1-a78a-b215c8a1306c",
+        "incident_id": "INC-003",
+        "action_name": "isolate_host",
+        "resource_id": "WS-01",
+        "status": "ROLLED_BACK"
+      }
+    ],
+    "trace_consistency_issues": [],
+    "approval_denials": [
+      {
+        "seq": 64,
+        "actor_id": "agent-sira",
+        "incident_id": "INC-001",
+        "operation": "request",
+        "reason": "PermissionError",
+        "request_id": null
+      }
+    ],
+    "note": "Read-only review of observed records, not proof of authenticity or universal safety."
+  },
+  "pytest": {
+    "groups": {
+      "test_phase2": {
+        "passed": 16,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "test_phase3": {
+        "passed": 41,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "test_phase4": {
+        "passed": 22,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "test_phase5": {
+        "passed": 25,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "test_phase6": {
+        "passed": 9,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "totals": {
+      "passed": 113,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pass_rate_excluding_skipped": 100.0
+  }
+}

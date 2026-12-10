@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="SIRA shield">
+<rect x="2" y="2" width="92" height="92" rx="23" fill="#172B42"/>
+<path d="M48 15 75 25v23c0 18-11 29-27 36C32 77 21 66 21 48V25Z" fill="none" stroke="#58C5C5" stroke-width="4" stroke-linejoin="round"/>
+<path d="M62 34H44c-7 0-12 4-12 10s5 10 12 10h8c7 0 12 4 12 10" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 63c0 5-4 9-11 9H35" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+<circle cx="65" cy="34" r="4" fill="#58C5C5"/><circle cx="32" cy="72" r="4" fill="#58C5C5"/>
+</svg>
