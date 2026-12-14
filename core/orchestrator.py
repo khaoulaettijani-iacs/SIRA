@@ -11,13 +11,14 @@ from langgraph.types import interrupt, Command
 from core.schemas import IncidentAnalysis, ActionProposal
 from core.reference_data import ReferenceData
 from core.policy_engine import PolicyEngine
-from core.approval_manager import ApprovalManager, canonical
+from core.approval_manager import ApprovalManager, canonical, assert_review_matches, ReviewMismatch
 from core.tools import ReadTools, READ_PARAMETERS
 
 
 class AgentState(TypedDict, total=False):
     incident_id: str
     run_id: str
+    initiated_by: str
     incident: dict
     risk: dict
     status: str
@@ -156,12 +157,9 @@ class SIRAAgent:
             if key in seen_proposals:
                 item.update(disposition='DUPLICATE_SKIPPED')
             elif decision.decision == 'ALLOW' and decision.level == 'L1':
-                if attempts >= self.max_tools:
-                    dropped += 1
-                    item.update(disposition='READ_BUDGET_EXHAUSTED')
-                else:
-                    attempts, result = self._dispatch(s['incident_id'], proposal.action_name, proposal.parameters, attempts, seen, obs)
-                    item.update(disposition='READ_COMPLETED' if 'observation' in result else result['decision'])
+                # The final synthesis cannot consume new observations. Keep
+                # permitted L1 recommendations as explicit analyst follow-up.
+                item.update(disposition='FOLLOWUP_NOT_EXECUTED')
             elif decision.decision == 'REQUIRE_APPROVAL' and decision.level == 'L2':
                 item.update(disposition='NEEDS_HITL')
             elif decision.decision == 'HUMAN_ONLY':
@@ -197,9 +195,10 @@ class SIRAAgent:
         for req in s['requests']:
             try:
                 record = self.approvals.get(req['request_id'])
+                assert_review_matches(record, {**req, 'incident_id':s['incident_id']})
                 status = record.status
                 results.append({'request_id':record.request_id, 'status':status,
-                                'approver_id':record.approver_id, 'justification':record.justification,
+                                'approver_id':record.approver_id, 'justification':record.justification, 'binding':record.binding,
                                 'disposition':'APPROVED_NOT_EXECUTED' if status=='APPROVED' else 'NOT_AUTHORIZED'})
             except Exception:
                 results.append({'request_id':req['request_id'],'status':'UNAVAILABLE','disposition':'NOT_AUTHORIZED'})
@@ -212,14 +211,17 @@ class SIRAAgent:
     def config(thread_id):
         return {'configurable':{'thread_id':thread_id}, 'recursion_limit':20}
 
-    def start(self, incident_id):
+    def start(self, incident_id, *, operator=None):
         thread_id = str(uuid4())
         state = {'incident_id':incident_id,'run_id':thread_id,'status':'NEW','llm_calls':0,'tool_attempts':0,'dropped_calls':0,
                  'calls':[],'observations':[],'seen_reads':[],'decisions':[],'requests':[],'approvals':[],'trace':[]}
+        # Attribution metadata comes from the trusted service, never the model.
+        if operator is not None:
+            state['initiated_by'] = operator
         with self._lock:
             return thread_id, self.graph.invoke(state, config=self.config(thread_id))
 
-    def resume(self, thread_id, decisions, *, actor_id='analyst-demo'):
+    def resume(self, thread_id, decisions, *, actor_id='analyst-demo', operator=None):
         """Trusted UI/CLI entry point. Actor identity is demo-only, never from LLM."""
         with self._lock:
             cfg = self.config(thread_id)
@@ -232,19 +234,35 @@ class SIRAAgent:
             expected = {r['request_id'] for r in requests}
             if not isinstance(decisions, dict) or set(decisions)!=expected:
                 raise ValueError('A decision for every request in this thread is required')
-            # Validate all input before touching records.
+            # The console must send the binding of the rendered review. The
+            # older trusted CLI/test entry points may omit it, but still compare
+            # the checkpoint with the record. No model output authorizes actions.
+            by_id = {r['request_id']:r for r in requests}
+            reviewed = {}
             for rid, d in decisions.items():
-                if (not isinstance(d, dict) or set(d)!={'decision','justification'} or d['decision'] not in {'approve','reject'}
+                keys = {'decision','justification','binding'}
+                allowed = (keys,) if operator is not None else (keys, keys-{'binding'})
+                if (not isinstance(d, dict) or set(d) not in allowed or d['decision'] not in {'approve','reject'}
                     or not isinstance(d['justification'],str) or not 1<=len(d['justification'].strip())<=500):
-                    raise ValueError('Invalid human decision')
+                    raise ValueError('Invalid human decision or missing reviewed binding')
+                req = by_id[rid]
+                if d.get('binding', req['binding']) != req['binding']:
+                    raise ReviewMismatch('Review changed. Refresh and inspect again.')
+                reviewed[rid] = {**req, 'incident_id':snap.values['incident_id'], 'explicit_binding':'binding' in d}
+                assert_review_matches(self.approvals.get(rid), reviewed[rid])
             for rid, d in decisions.items():
                 record = self.approvals.get(rid)
                 if record.status != 'PENDING':
-                    continue  # expired or already decided; no authorization is granted here
+                    continue
                 fn = self.approvals.approve if d['decision']=='approve' else self.approvals.reject
                 try:
-                    fn(rid, actor_id, d['justification'])
+                    kwargs = {'reviewed':reviewed[rid]}
+                    if operator is not None:
+                        kwargs['operator'] = operator
+                    fn(rid, actor_id, d['justification'], **kwargs)
+                except ReviewMismatch:
+                    # Do not silently close a review with inconsistent content.
+                    raise
                 except (PermissionError, ValueError):
-                    # A changed policy or expiration prevents authorization. No mutation follows.
                     continue
             return self.graph.invoke(Command(resume='review-recorded'), config=cfg)

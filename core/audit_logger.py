@@ -38,7 +38,7 @@ class AuditLogger:
 
     def record(self, event_type, actor, details):
         with self.db.transaction() as conn:
-            self.require_valid(conn)
+            self.db.require_consistent(conn)
             return self.append(conn,event_type,actor,details)
 
     def verify(self, anchor=None):

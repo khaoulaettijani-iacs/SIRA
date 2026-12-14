@@ -122,8 +122,11 @@ def test_rollback_conflict(svc):
     # Simulated independent change of version to demonstrate conflict detection.
     with svc[1].transaction() as conn:
         conn.execute("UPDATE resources SET version=version+1 WHERE kind='ioc' AND resource_id='198.51.100.45'")
-    restored=svc[4].rollback(result['execution_id'],'analyst-demo','Review')
-    assert restored['status']=='CONFLICT'
+    # F-05: unexplained divergence must be refused before a rollback transaction.
+    from core.operational_integrity import OperationalIntegrityError
+    with pytest.raises(OperationalIntegrityError):
+        svc[4].rollback(result['execution_id'],'analyst-demo','Review')
+    assert svc[1].execution(result['execution_id'])['status']=='EXECUTED'
     assert svc[1].resource('ioc','198.51.100.45')['state']['blocked'] is True
 
 def test_rollback_role(svc):

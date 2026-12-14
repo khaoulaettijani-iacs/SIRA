@@ -47,7 +47,7 @@ def main():
             while True:
                 why=input('Justification (1-500 chars): ').strip()
                 if 1<=len(why)<=500: break
-            decisions[req['request_id']]={'decision':'approve' if choice=='a' else 'reject','justification':why}
+            decisions[req['request_id']]={'decision':'approve' if choice=='a' else 'reject','justification':why,'binding':req['binding']}
         state=agent.resume(thread,decisions)
         print('[HITL RESUMED]',json.dumps(state['approvals'],indent=2))
         for grant in state['approvals']:

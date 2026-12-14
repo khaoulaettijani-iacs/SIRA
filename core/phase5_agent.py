@@ -35,7 +35,12 @@ class PersistentSIRAAgent(SIRAAgent):
         self.tools=RuntimeReadTools(self.refs,self.policy,self.db)
 
     def _event(self,kind,s,details):
-        self.audit.record(kind,'agent-sira',{'incident_id':s['incident_id'],'run_id':s.get('run_id'),**details})
+        metadata = {'incident_id':s['incident_id'], 'run_id':s.get('run_id'), **details}
+        if s.get('initiated_by') is not None:
+            metadata['initiated_by'] = s['initiated_by']
+            if kind == 'INCIDENT_RECEIVED':
+                metadata['operator'] = s['initiated_by']
+        self.audit.record(kind, 'agent-sira', metadata)
     def _validate(self,s):
         result=super()._validate(s)
         self._event('INCIDENT_RECEIVED',s,{'result':result})
@@ -43,7 +48,7 @@ class PersistentSIRAAgent(SIRAAgent):
     def _select(self,s):
         self._event('LLM_REQUESTED',s,{'stage':'select_tools','model':self.refs.settings['llm']['model'],'adapter':type(self.model).__name__,'risk':s['risk']})
         result=super()._select(s)
-        self._event('LLM_RESPONSE',s,{'stage':'select_tools','result':result})
+        self._event('LLM_RESPONSE',s,{'stage':'select_tools','result':result,'telemetry':getattr(self.model,'telemetry',{}).get('select_tools')})
         return result
     def _read(self,s):
         result=super()._read(s)
@@ -53,7 +58,7 @@ class PersistentSIRAAgent(SIRAAgent):
         prompt=Path(__file__).resolve().parents[1]/'prompts/system_prompt.txt'
         self._event('LLM_REQUESTED',s,{'stage':'analyze','model':self.refs.settings['llm']['model'],'adapter':type(self.model).__name__,'prompt_sha256':sha256(prompt.read_bytes()).hexdigest(),'observations':s['observations']})
         result=super()._analyze(s)
-        self._event('LLM_RESPONSE',s,{'stage':'analyze','result':result})
+        self._event('LLM_RESPONSE',s,{'stage':'analyze','result':result,'telemetry':getattr(self.model,'telemetry',{}).get('analyze')})
         return result
     def _gate(self,s):
         result=super()._gate(s)
@@ -73,6 +78,6 @@ class PersistentSIRAAgent(SIRAAgent):
         result=super()._finish(s)
         self._event('WORKFLOW_FINISHED',s,result)
         return result
-    def start(self,incident_id):
+    def start(self, incident_id, *, operator=None):
         self.rollback.sweep_expired()
-        return super().start(incident_id)
+        return super().start(incident_id, operator=operator)

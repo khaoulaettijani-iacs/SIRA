@@ -10,7 +10,7 @@
     "base_url": "http://127.0.0.1:11434",
     "temperature": 0,
     "timeout_seconds": 90,
-    "context_window": 4096
+    "context_window": 8192
   },
   "security": {
     "deny_by_default": true,

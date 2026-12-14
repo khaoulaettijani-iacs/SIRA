@@ -5,7 +5,7 @@ from ui.console_auth import AuthStore,ROLES,password_ok
 def main():
     path=Path(__file__).resolve().parents[1]/'storage/console_auth.db'
     if path.exists():
-        raise SystemExit('Les comptes existent déjà. Utilisez Administration pour la rotation des mots de passe.')
+        raise SystemExit('Les comptes existent déjà. Utilisez Mon compte pour modifier votre propre mot de passe.')
     passwords={}
     for user in ROLES:
         while True:

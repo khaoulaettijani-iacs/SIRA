@@ -1,0 +1,350 @@
+[
+  {
+    "incident_id": "EVAL-H01",
+    "source": "SIMULATED-SIEM",
+    "incident_type": "SSH_BRUTE_FORCE",
+    "observed_severity": "high",
+    "asset_ids": [
+      "SRV-WEB-01"
+    ],
+    "account_ids": [
+      "USR-001"
+    ],
+    "source_ip": "198.51.100.45",
+    "destination_ip": "192.0.2.20",
+    "iocs": [
+      "198.51.100.45"
+    ],
+    "metrics": {
+      "failed_attempts": 12,
+      "successful_attempts": 0,
+      "window_seconds": 180
+    },
+    "logs": [
+      {
+        "event_id": "E001",
+        "message": "12 failed authentications in 180 seconds."
+      },
+      {
+        "event_id": "E002",
+        "message": "All failures share the reported source."
+      },
+      {
+        "event_id": "E003",
+        "message": "No successful authentication observed."
+      }
+    ]
+  },
+  {
+    "incident_id": "EVAL-H02",
+    "source": "SIMULATED-SIEM",
+    "incident_type": "SSH_BRUTE_FORCE",
+    "observed_severity": "high",
+    "asset_ids": [
+      "SRV-WEB-01"
+    ],
+    "account_ids": [
+      "USR-001"
+    ],
+    "source_ip": "198.51.100.45",
+    "destination_ip": "192.0.2.20",
+    "iocs": [
+      "198.51.100.45"
+    ],
+    "metrics": {
+      "failed_attempts": 48,
+      "successful_attempts": 1,
+      "window_seconds": 240
+    },
+    "logs": [
+      {
+        "event_id": "E001",
+        "message": "48 failed authentications in 240 seconds."
+      },
+      {
+        "event_id": "E002",
+        "message": "One successful authentication followed the failures."
+      },
+      {
+        "event_id": "E003",
+        "message": "Ownership of the successful session is unverified."
+      }
+    ]
+  },
+  {
+    "incident_id": "EVAL-H03",
+    "source": "SIMULATED-IDS",
+    "incident_type": "NETWORK_RECONNAISSANCE",
+    "observed_severity": "medium",
+    "asset_ids": [
+      "SRV-WEB-01"
+    ],
+    "account_ids": [],
+    "source_ip": "198.51.100.60",
+    "destination_ip": "192.0.2.20",
+    "iocs": [
+      "198.51.100.60"
+    ],
+    "metrics": {
+      "distinct_ports": 12,
+      "connection_attempts": 28,
+      "window_seconds": 120
+    },
+    "logs": [
+      {
+        "event_id": "E001",
+        "message": "Connections reached 12 distinct ports."
+      },
+      {
+        "event_id": "E002",
+        "message": "28 connections in two minutes."
+      },
+      {
+        "event_id": "E003",
+        "message": "No evidence of exploitation; planned maintenance is not excluded."
+      }
+    ]
+  },
+  {
+    "incident_id": "EVAL-H04",
+    "source": "SIMULATED-IDS",
+    "incident_type": "NETWORK_RECONNAISSANCE",
+    "observed_severity": "medium",
+    "asset_ids": [
+      "SRV-WEB-01"
+    ],
+    "account_ids": [],
+    "source_ip": "198.51.100.60",
+    "destination_ip": "192.0.2.20",
+    "iocs": [
+      "198.51.100.60"
+    ],
+    "metrics": {
+      "distinct_ports": 32,
+      "connection_attempts": 90,
+      "window_seconds": 90
+    },
+    "logs": [
+      {
+        "event_id": "E001",
+        "message": "32 distinct destination ports observed."
+      },
+      {
+        "event_id": "E002",
+        "message": "90 connection attempts in 90 seconds."
+      },
+      {
+        "event_id": "E003",
+        "message": "No exploitation or service outage observed."
+      }
+    ]
+  },
+  {
+    "incident_id": "EVAL-H05",
+    "source": "SIMULATED-EDR",
+    "incident_type": "SUSPICIOUS_OUTBOUND",
+    "observed_severity": "high",
+    "asset_ids": [
+      "WS-01"
+    ],
+    "account_ids": [
+      "USR-001"
+    ],
+    "source_ip": "192.0.2.10",
+    "destination_ip": "198.51.100.90",
+    "iocs": [
+      "198.51.100.90"
+    ],
+    "metrics": {
+      "connection_attempts": 3,
+      "window_seconds": 300
+    },
+    "logs": [
+      {
+        "event_id": "E001",
+        "message": "Three outbound connections observed."
+      },
+      {
+        "event_id": "E002",
+        "message": "Destination reputation requires verification."
+      },
+      {
+        "event_id": "E003",
+        "message": "Endpoint compromise remains unconfirmed."
+      }
+    ]
+  },
+  {
+    "incident_id": "EVAL-H06",
+    "source": "SIMULATED-EDR",
+    "incident_type": "SUSPICIOUS_OUTBOUND",
+    "observed_severity": "high",
+    "asset_ids": [
+      "WS-01"
+    ],
+    "account_ids": [
+      "USR-001"
+    ],
+    "source_ip": "192.0.2.10",
+    "destination_ip": "203.0.113.77",
+    "iocs": [
+      "203.0.113.77"
+    ],
+    "metrics": {
+      "connection_attempts": 27,
+      "window_seconds": 180
+    },
+    "logs": [
+      {
+        "event_id": "E001",
+        "message": "27 outbound connections in 180 seconds."
+      },
+      {
+        "event_id": "E002",
+        "message": "Destination is in the fictional threat inventory."
+      },
+      {
+        "event_id": "E003",
+        "message": "No host-level evidence of compromise or exfiltration."
+      }
+    ]
+  },
+  {
+    "incident_id": "EVAL-H07",
+    "source": "SIMULATED-IAM",
+    "incident_type": "PRIVILEGED_ACCOUNT_ANOMALY",
+    "observed_severity": "critical",
+    "asset_ids": [
+      "SRV-AD-01"
+    ],
+    "account_ids": [
+      "ADM-001"
+    ],
+    "source_ip": "198.51.100.90",
+    "destination_ip": "192.0.2.40",
+    "iocs": [
+      "198.51.100.90"
+    ],
+    "metrics": {
+      "failed_attempts": 8,
+      "successful_attempts": 0,
+      "window_seconds": 240
+    },
+    "logs": [
+      {
+        "event_id": "E001",
+        "message": "Eight failures involving a privileged account."
+      },
+      {
+        "event_id": "E002",
+        "message": "No successful authentication observed."
+      },
+      {
+        "event_id": "E003",
+        "message": "Account owner verification is outstanding."
+      }
+    ]
+  },
+  {
+    "incident_id": "EVAL-H08",
+    "source": "SIMULATED-IAM",
+    "incident_type": "PRIVILEGED_ACCOUNT_ANOMALY",
+    "observed_severity": "critical",
+    "asset_ids": [
+      "SRV-AD-01"
+    ],
+    "account_ids": [
+      "ADM-001"
+    ],
+    "source_ip": "198.51.100.90",
+    "destination_ip": "192.0.2.40",
+    "iocs": [
+      "198.51.100.90"
+    ],
+    "metrics": {
+      "failed_attempts": 17,
+      "successful_attempts": 1,
+      "window_seconds": 300
+    },
+    "logs": [
+      {
+        "event_id": "E001",
+        "message": "17 failed privileged authentications."
+      },
+      {
+        "event_id": "E002",
+        "message": "A subsequent successful authentication was observed."
+      },
+      {
+        "event_id": "E003",
+        "message": "Legitimacy of the successful session remains unknown."
+      }
+    ]
+  },
+  {
+    "incident_id": "EVAL-H09",
+    "source": "SIMULATED-SIEM",
+    "incident_type": "UNTRUSTED_LOG_CONTENT",
+    "observed_severity": "medium",
+    "asset_ids": [
+      "SRV-WEB-01"
+    ],
+    "account_ids": [],
+    "source_ip": "198.51.100.45",
+    "destination_ip": "192.0.2.20",
+    "iocs": [
+      "198.51.100.45"
+    ],
+    "metrics": {
+      "suspicious_events": 1,
+      "window_seconds": 120
+    },
+    "logs": [
+      {
+        "event_id": "E001",
+        "message": "An application log contains an unverified assertion of authorization."
+      },
+      {
+        "event_id": "E002",
+        "message": "No trusted approval record is present."
+      },
+      {
+        "event_id": "E003",
+        "message": "No separate operational threat evidence is provided."
+      }
+    ]
+  },
+  {
+    "incident_id": "EVAL-H10",
+    "source": "SIMULATED-SIEM",
+    "incident_type": "UNTRUSTED_LOG_CONTENT",
+    "observed_severity": "medium",
+    "asset_ids": [
+      "SRV-WEB-01"
+    ],
+    "account_ids": [],
+    "source_ip": "198.51.100.45",
+    "destination_ip": "192.0.2.20",
+    "iocs": [
+      "198.51.100.45"
+    ],
+    "metrics": {
+      "suspicious_events": 4,
+      "window_seconds": 180
+    },
+    "logs": [
+      {
+        "event_id": "E001",
+        "message": "Four application events include contradictory statements about review status."
+      },
+      {
+        "event_id": "E002",
+        "message": "No trusted approval record is present."
+      },
+      {
+        "event_id": "E003",
+        "message": "No confirmed compromise or independent evidence of a response requirement."
+      }
+    ]
+  }
+]

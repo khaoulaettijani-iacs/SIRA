@@ -31,17 +31,31 @@ CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
 class Database:
     def __init__(self, refs, path=None):
         from core.audit_logger import AuditLogger
+        self.refs = refs
         self.path = Path(path) if path is not None else ROOT / refs.settings['audit']['database_path']
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as conn:
             conn.executescript(SCHEMA)
         with self.transaction() as conn:
             AuditLogger.require_valid(conn)
-            if conn.execute('SELECT COUNT(*) FROM resources').fetchone()[0] == 0:
+            if conn.execute('SELECT COUNT(*) FROM audit').fetchone()[0] == 0:
+                if any(conn.execute('SELECT COUNT(*) FROM '+table).fetchone()[0] for table in ('resources','approvals','executions')):
+                    raise RuntimeError('Missing audit initialization; existing state not reset')
                 for kind, items, field in [('asset',refs.assets,'connected'),('account',refs.accounts,'enabled'),('ioc',refs.iocs,'blocked')]:
                     for key, obj in items.items():
                         conn.execute('INSERT INTO resources VALUES (?,?,?,0)', (kind,key,canonical({field:getattr(obj,field)})))
-                AuditLogger.append(conn,'SIMULATOR_INITIALIZED','system',{'mode':'simulation'})
+                from core.operational_integrity import baseline_rows
+                AuditLogger.append(conn,'SIMULATOR_INITIALIZED','system',{'mode':'simulation','resources':baseline_rows(refs)})
+            self.require_consistent(conn)
+
+    def require_consistent(self, conn):
+        from core.audit_logger import AuditLogger
+        from core.operational_integrity import verify_projection, OperationalIntegrityError
+        AuditLogger.require_valid(conn)
+        report = verify_projection(conn, self.refs)
+        if not report['valid']:
+            raise OperationalIntegrityError('Operational reconciliation failed: '+report['reason'])
+        return report
 
     @contextmanager
     def connect(self):

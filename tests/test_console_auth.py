@@ -30,13 +30,15 @@ def test_role_and_session_checks(auth):
     a.logout(p)
     with pytest.raises(PermissionError): a.require(p)
 
-def test_reset_revokes_sessions(auth):
+def test_change_revokes_sessions(auth):
     a,pw=auth; analyst=a.login('analyste',pw['analyste']); admin=a.login('admin-securite',pw['admin-securite'])
     with pytest.raises(PermissionError): a.reset_password(analyst,'auditeur','A-new-long-password',pw['analyste'])
-    a.reset_password(admin,'analyste','A-new-long-password',pw['admin-securite'])
+    with pytest.raises(PermissionError): a.reset_password(admin,'analyste','A-new-long-password',pw['admin-securite'])
+    a.change_password(analyst,pw['analyste'],'A-new-long-password')
     with pytest.raises(PermissionError): a.require(analyst)
     assert a.login('analyste',pw['analyste']) is None
     assert a.login('analyste','A-new-long-password') is not None
+    assert a.require(admin,'SECURITY_ADMIN')=='admin-demo'
 
 def test_lockout_and_no_reinitialize(auth):
     a,pw=auth

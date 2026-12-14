@@ -16,6 +16,16 @@ DEMO_ROLES = {
 }
 INTERNAL_SIM_NET = IPv4Network("192.0.2.0/24")
 
+# F-02: theoretical upper bounds of the current, supported L2 model,
+# AFTER protected/critical targets have been escalated by P09/P10.
+# These are consistency bounds, NOT calibrated authorization thresholds.
+# Any extension of the catalog or scoring model requires explicit review.
+L2_SCORE_BOUNDS = {
+    "block_ip_temporarily": 21,
+    "isolate_host": 54,
+    "disable_account": 48,
+}
+
 
 @dataclass(frozen=True)
 class PolicyDecision:
@@ -86,8 +96,13 @@ class PolicyEngine:
                     a = self.refs.accounts[p["account_id"]]
                     if a.protected or a.account_type != "standard":
                         return PolicyDecision("HUMAN_ONLY", "L3", "P10", "Protected or privileged account.", risk)
-                if risk >= 70:
-                    return PolicyDecision("HUMAN_ONLY", "L3", "P11", "High action risk.", risk)
+                # P11 (legacy threshold >= 70) is retired: unreachable for
+                # the supported L2 capabilities after P09/P10.
+                # P16 is a fail-closed consistency guard, not a risk-based
+                # escalation rule. Preserve historical rule identifiers.
+                bound = L2_SCORE_BOUNDS.get(spec.name)
+                if bound is None or type(risk) is not int or not 0 <= risk <= bound:
+                    return deny("P16", "Unsupported L2 capability or inconsistent action risk.")
                 return PolicyDecision("REQUIRE_APPROVAL", "L2", "P12", "Explicit human approval required.", risk)
             if spec.level == "L1" and self.has_permission(requester_id, "request_read"):
                 return PolicyDecision("ALLOW", "L1", "P13", "Scoped read-only operation.", risk)

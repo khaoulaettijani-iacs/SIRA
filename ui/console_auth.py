@@ -79,13 +79,24 @@ class AuthStore:
             c.execute('INSERT INTO auth_events(timestamp,username,event) VALUES (?,?,?)',(now,u,'LOGIN_GRANTED'))
             return Principal(u,ROLES[u],r['revision'],expires,token)
 
-    def require(self,p,*roles):
-        if not isinstance(p,Principal) or p.username not in ROLES or ROLES[p.username]!=p.role or time.time()>=p.expires or not self.path.is_file():
+    def _require_connection(self,c,p,*roles):
+        # Verify the principal and the stored session inside the caller's transaction.
+        now=time.time()
+        if (not isinstance(p,Principal) or p.username not in ROLES
+                or ROLES[p.username]!=p.role or now>=p.expires):
             raise PermissionError('Session invalide ou expirée.')
-        if not isinstance(p.token,str) or not p.token.isascii() or len(p.token)>128: raise PermissionError('Session invalide.')
+        if not isinstance(p.token,str) or not p.token.isascii() or not 1<=len(p.token)<=128:
+            raise PermissionError('Session invalide.')
+        r=c.execute('SELECT u.*,s.expires AS session_expires FROM users u JOIN sessions s ON s.username=u.username AND s.revision=u.revision WHERE u.username=? AND s.token_hash=?',(p.username,token_digest(p.token))).fetchone()
+        if not r or r['revision']!=p.revision or now>=r['session_expires'] or (roles and p.role not in roles):
+            raise PermissionError('Accès non autorisé.')
+        return r
+
+    def require(self,p,*roles):
+        if not self.path.is_file():
+            raise PermissionError('Session invalide ou expirée.')
         with closing(self.connect()) as c:
-            r=c.execute('SELECT u.revision,s.expires FROM users u JOIN sessions s ON s.username=u.username AND s.revision=u.revision WHERE u.username=? AND s.token_hash=?',(p.username,token_digest(p.token))).fetchone()
-        if not r or r['revision']!=p.revision or time.time()>=r['expires'] or (roles and p.role not in roles): raise PermissionError('Accès non autorisé.')
+            self._require_connection(c,p,*roles)
         return ACTORS[p.role]
 
     def logout(self,p):
@@ -105,16 +116,50 @@ class AuthStore:
             return [{'Compte':r['username'],'Rôle':ROLES[r['username']],'Statut':'Verrouillé temporairement' if r['locked_until']>time.time() else 'Actif'} for r in c.execute('SELECT username,locked_until FROM users ORDER BY username')]
 
     def reset_password(self,p,target,new_password,current_password):
-        self.require(p,'SECURITY_ADMIN')
-        if target not in ROLES or not password_ok(new_password): raise ValueError('Mot de passe de 12 à 128 caractères requis.')
-        verified=self.login(p.username,current_password)
-        if verified is None or verified.revision!=p.revision: raise PermissionError('Vérification administrateur refusée.')
-        self.logout(verified)
-        salt=secrets.token_bytes(32)
+        """Retired delegated-reset API. Never changes credentials or sessions."""
+        if not self.path.is_file():
+            raise PermissionError('Session invalide.')
         with closing(self.connect()) as c,c:
             c.execute('BEGIN IMMEDIATE')
-            r=c.execute('SELECT revision FROM users WHERE username=?',(p.username,)).fetchone()
-            if r['revision']!=p.revision: raise PermissionError('Session révoquée.')
-            c.execute('UPDATE users SET salt=?,verifier=?,revision=revision+1,failures=0,locked_until=0 WHERE username=?',(salt,derive(new_password,salt),target))
-            c.execute('DELETE FROM sessions WHERE username=?',(target,))
-            c.execute('INSERT INTO auth_events(timestamp,username,event) VALUES (?,?,?)',(time.time(),p.username,'PASSWORD_RESET:'+target))
+            self._require_connection(c,p)
+            c.execute('INSERT INTO auth_events(timestamp,username,event) VALUES (?,?,?)',
+                      (time.time(),p.username,'DELEGATED_RESET_DENIED'))
+        raise PermissionError('La réinitialisation déléguée est désactivée. Utilisez Mon compte.')
+
+    def change_password(self,p,current_password,new_password):
+        """Change only the verified session owner's secret; revoke all its sessions."""
+        if not self.path.is_file():
+            raise PermissionError('Session invalide.')
+        if not isinstance(current_password,str) or not 1<=len(current_password)<=128:
+            raise ValueError('Mot de passe actuel invalide.')
+        if not password_ok(new_password):
+            raise ValueError('Mot de passe de 12 à 128 caractères requis.')
+        denied=False
+        with closing(self.connect()) as c,c:
+            c.execute('BEGIN IMMEDIATE')
+            r=self._require_connection(c,p)
+            now=time.time()
+            if now<r['locked_until']:
+                denied=True
+                event='PASSWORD_CHANGE_LOCKED'
+            elif not hmac.compare_digest(derive(current_password,r['salt']),r['verifier']):
+                n=r['failures']+1
+                c.execute('UPDATE users SET failures=?,locked_until=? WHERE username=?',
+                          (0 if n>=5 else n,now+60 if n>=5 else 0,p.username))
+                denied=True
+                event='PASSWORD_CHANGE_DENIED'
+            else:
+                if current_password==new_password:
+                    raise ValueError('Le nouveau mot de passe doit être différent.')
+                salt=secrets.token_bytes(32)
+                verifier=derive(new_password,salt)
+                # Recheck validity after the costly KDF, before committing.
+                self._require_connection(c,p)
+                c.execute('UPDATE users SET salt=?,verifier=?,revision=revision+1,failures=0,locked_until=0 WHERE username=?',
+                          (salt,verifier,p.username))
+                c.execute('DELETE FROM sessions WHERE username=?',(p.username,))
+                event='PASSWORD_CHANGED'
+            c.execute('INSERT INTO auth_events(timestamp,username,event) VALUES (?,?,?)',(time.time(),p.username,event))
+        # A failed password attempt is committed before reporting the refusal.
+        if denied:
+            raise PermissionError('Mot de passe actuel incorrect ou compte temporairement verrouillé.')

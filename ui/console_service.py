@@ -7,7 +7,7 @@ from pathlib import Path
 from threading import RLock
 from core.reference_data import ReferenceData
 from core.schemas import Incident
-from core.approval_manager import canonical
+from core.approval_manager import canonical, assert_review_matches, ReviewMismatch
 from core.audit_logger import AuditLogger
 from core.phase5_agent import PersistentSIRAAgent
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -61,15 +61,16 @@ class ConsoleService:
         # Bounded input for the local model; preserve original schema and scope.
         if len(canonical(inc.model_dump()))>3000: raise ValueError('Incident trop volumineux pour le contexte du modèle.')
         with self.lock:
+            actor=self.auth.require(p,'SOC_ANALYST')
             self._reload_imports()
             if inc.incident_id in self.refs.incidents: raise ValueError('Identifiant incident déjà enregistré.')
-            self.agent.audit.record('INCIDENT_IMPORTED',actor,{'incident_id':inc.incident_id,'incident':inc.model_dump()})
+            self.agent.audit.record('INCIDENT_IMPORTED',actor,{'incident_id':inc.incident_id,'incident':inc.model_dump(),'operator':p.username})
             self.refs.incidents[inc.incident_id]=inc
         return inc.incident_id
 
     def snapshot(self,p,anchor=None):
         self.auth.require(p,*ALL)
-        with self.lock: return read_snapshot(self.agent.db.path,anchor)
+        with self.lock: return read_snapshot(self.agent.db.path,anchor,refs=self.refs)
 
     def runs(self,p):
         snap=self.snapshot(p)
@@ -83,43 +84,81 @@ class ConsoleService:
             return dict(snap.values or {})
 
     def start(self,p,iid):
-        self.auth.require(p,'SOC_ANALYST')
         with self.lock:
+            self.auth.require(p,'SOC_ANALYST')
             self._reload_imports()
             if iid not in self.refs.incidents: raise ValueError('Incident inconnu.')
-            return self.agent.start(iid)
+            return self.agent.start(iid,operator=p.username)
+
+    def review_items(self,p,thread):
+        """Read authoritative proposals, with no approval or mutation side effects."""
+        with self.lock:
+            self.auth.require(p,'SOC_ANALYST')
+            state = self.run_state(p,thread)
+            snap = self.snapshot(p)
+            if not snap['integrity']['valid'] or not snap['operational']['valid']:
+                raise PermissionError('Journal non valide.')
+            records = {r['request_id']:r for r in snap['approvals']}
+            items = []
+            for req in state.get('requests',[]):
+                rec = records.get(req['request_id'])
+                if rec is None:
+                    raise ReviewMismatch('Demande indisponible.')
+                assert_review_matches(rec, {**req,'incident_id':state['incident_id']})
+                proposal = json.loads(rec['proposal_json'])
+                risk = self.agent.policy.evaluate(rec['incident_id'],proposal,rec['requester_id']).action_risk
+                items.append({**rec, 'proposal':proposal, 'action_risk':risk})
+            return items
 
     def review(self,p,thread,decisions):
-        actor=self.auth.require(p,'SOC_ANALYST')
         with self.lock:
+            actor=self.auth.require(p,'SOC_ANALYST')
             self._reload_imports()
             state=self.run_state(p,thread)
             expected={r['request_id'] for r in state.get('requests',[])}
             if state.get('status')!='WAITING_HUMAN' or set(decisions)!=expected: raise ValueError('Revue non applicable.')
-            return self.agent.resume(thread,decisions,actor_id=actor)
+            items = {r['request_id']:r for r in self.review_items(p,thread)}
+            for rid,d in decisions.items():
+                if (not isinstance(d,dict) or set(d)!={'decision','justification','binding'}
+                        or d['binding'] != items[rid]['binding']):
+                    raise ReviewMismatch('La proposition examinée a changé ou son empreinte manque. Actualisez la revue.')
+            self.auth.require(p,'SOC_ANALYST')
+            self.agent.audit.record('HITL_REVIEW_REQUESTED',actor,{'operator':p.username,'incident_id':state['incident_id'],'run_id':thread,'request_ids':sorted(expected),'reviewed_bindings':{rid:d['binding'] for rid,d in decisions.items()}})
+            return self.agent.resume(thread,decisions,actor_id=actor,operator=p.username)
 
     def settle_expired(self,p,thread):
-        self.auth.require(p,'SOC_ANALYST')
         with self.lock:
+            actor=self.auth.require(p,'SOC_ANALYST')
             state=self.run_state(p,thread)
             if state.get('status')!='WAITING_HUMAN' or not state.get('requests'): raise ValueError('Aucune revue en attente.')
             records=[self.agent.approvals.get(r['request_id']) for r in state['requests']]
             if any(r.status=='PENDING' for r in records): raise PermissionError('Des décisions humaines restent nécessaires.')
+            self.auth.require(p,'SOC_ANALYST')
+            self.agent.audit.record('HITL_SETTLEMENT_REQUESTED',actor,{'operator':p.username,'incident_id':state['incident_id'],'run_id':thread})
             return self.agent.graph.invoke(Command(resume='records-refreshed'),config=self.agent.config(thread))
 
     def execute(self,p,thread,rid):
-        self.auth.require(p,'SOC_ANALYST')
         with self.lock:
+            self.auth.require(p,'SOC_ANALYST')
             self._reload_imports()
             state=self.run_state(p,thread)
             if state.get('status')!='COMPLETED' or not any(a['request_id']==rid and a['status']=='APPROVED' for a in state.get('approvals',[])):
                 raise PermissionError('Aucune revue approuvée pour cette demande.')
-            return self.agent.executor.execute(rid)
+            self.auth.require(p,'SOC_ANALYST')
+            req = next((r for r in state.get('requests',[]) if r['request_id']==rid),None)
+            if req is None:
+                raise ReviewMismatch('Référence de revue absente.')
+            grant = next(a for a in state['approvals'] if a['request_id']==rid and a['status']=='APPROVED')
+            if grant.get('binding', req['binding']) != req['binding']:
+                raise ReviewMismatch('Empreinte de revue discordante.')
+            return self.agent.executor.execute(rid,operator=p.username,reviewed={**req,'incident_id':state['incident_id']})
 
     def restore(self,p,eid,reason):
-        actor=self.auth.require(p,'SOC_ANALYST')
-        with self.lock: return self.agent.rollback.rollback(eid,actor,reason)
+        with self.lock:
+            actor=self.auth.require(p,'SOC_ANALYST')
+            return self.agent.rollback.rollback(eid,actor,reason,operator=p.username)
 
     def sweep(self,p):
-        self.auth.require(p,'SOC_ANALYST')
-        with self.lock: return self.agent.rollback.sweep_expired()
+        with self.lock:
+            self.auth.require(p,'SOC_ANALYST')
+            return self.agent.rollback.sweep_expired(operator=p.username)

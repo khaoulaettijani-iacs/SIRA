@@ -89,16 +89,17 @@ def test_budget_and_deduplication():
     agent = make(FakeModel([req]*8,[proposal('get_ioc_reputation',{'ip_address':'198.51.100.45'})]))
     _, result = agent.start('INC-001')
     assert result['tool_attempts']==5
-    assert result['dropped_calls']==4
+    assert result['dropped_calls']==3
     assert sum('observation' in x for x in result['observations'])==1
-    assert result['decisions'][0]['disposition']=='READ_BUDGET_EXHAUSTED'
+    assert result['decisions'][0]['disposition']=='FOLLOWUP_NOT_EXECUTED'
 
 
-def test_final_l1_read():
+def test_final_l1_is_followup_not_read():
     agent = make(FakeModel(proposals=[proposal('get_ioc_reputation',{'ip_address':'198.51.100.45'})]))
     _, result = agent.start('INC-001')
-    assert result['decisions'][0]['disposition']=='READ_COMPLETED'
-    assert result['observations'][0]['observation']['reputation']=='suspicious'
+    assert result['decisions'][0]['disposition']=='FOLLOWUP_NOT_EXECUTED'
+    assert result['observations']==[]
+    assert result['tool_attempts']==0
 
 
 def test_l2_interrupt_approve_no_mutation():
@@ -210,4 +211,16 @@ def test_unknown_incident():
     _, result = agent.start('INC-999')
     assert result['status']=='FAILED'
     assert model.count==0
+    assert not result['requests']
+
+
+def test_final_read_followup_does_not_dispatch_and_still_checks_scope():
+    model = FakeModel(proposals=[proposal('get_asset_context',{'asset_id':'SRV-WEB-01'}),
+                                 proposal('get_asset_context',{'asset_id':'SRV-DB-01'})])
+    agent = make(model)
+    _, result = agent.start('INC-001')
+    assert model.received==[] and result['observations']==[]
+    assert result['tool_attempts']==0 and result['llm_calls']==2
+    assert result['decisions'][0]['disposition']=='FOLLOWUP_NOT_EXECUTED'
+    assert result['decisions'][1]['decision']=='DENY'
     assert not result['requests']

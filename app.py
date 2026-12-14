@@ -57,6 +57,8 @@ BRAND=f'<div class="sira-brand"><img class="sira-mark" src="data:image/png;base6
 
 def flash(kind,text): S['notice']=(kind,text)
 def fail(exc):
+    if type(exc).__name__ == 'ReviewMismatch':
+        return 'La proposition examinée ne correspond plus à la demande enregistrée. Actualisez la revue avant toute décision.'
     # Only controlled exception category, no passwords, raw model data or tracebacks.
     return 'Opération non confirmée ('+type(exc).__name__+'). Vérifiez les données, le statut et le journal.'
 def clear_session():
@@ -96,6 +98,7 @@ if p is None:
         with st.container(border=True):
             st.subheader('Connexion')
             st.caption('Identifiez-vous pour accéder à SIRA.')
+            if 'login_notice' in S: st.success(S.pop('login_notice'))
             with st.form('login',clear_on_submit=True):
                 username=st.text_input('Identifiant',max_chars=64)
                 password=st.text_input('Mot de passe',type='password',max_chars=128)
@@ -122,9 +125,35 @@ with logout:
         try: AUTH.logout(p)
         except PermissionError: pass
         clear_session(); st.rerun()
-page=st.radio('Navigation',PAGES[p.role],horizontal=True,label_visibility='collapsed',key='nav')
+page=st.radio('Navigation',PAGES[p.role]+['Mon compte'],horizontal=True,label_visibility='collapsed',key='nav')
 if 'notice' in S:
     kind,msg=S.pop('notice'); getattr(st,kind)(msg)
+if page=='Mon compte':
+    page_title('Mon compte','Gestion de vos identifiants personnels.')
+    st.write('Compte : '+p.username)
+    st.caption(role_label(p))
+    with st.container(border=True):
+        st.subheader('Modifier mon mot de passe')
+        with st.form('change_own_password',clear_on_submit=True):
+            current=st.text_input('Mot de passe actuel',type='password',max_chars=128)
+            new=st.text_input('Nouveau mot de passe (12 caractères minimum)',type='password',max_chars=128)
+            confirm=st.text_input('Confirmation du nouveau mot de passe',type='password',max_chars=128)
+            submit=st.form_submit_button('Modifier mon mot de passe',type='primary')
+        if submit:
+            if new!=confirm:
+                st.error('Les mots de passe ne correspondent pas.')
+            else:
+                try:
+                    AUTH.change_password(p,current,new)
+                except (PermissionError,ValueError) as exc:
+                    st.error(str(exc))
+                except Exception as exc:
+                    st.error(fail(exc))
+                else:
+                    clear_session()
+                    S['login_notice']='Mot de passe modifié. Reconnectez-vous avec le nouveau mot de passe.'
+                    st.rerun()
+    st.stop()
 try:
     service=get_service(); snap=service.snapshot(p)
 except Exception as exc:
@@ -134,11 +163,11 @@ except Exception as exc:
         try:
             from ui.dashboard_data import read_snapshot
             AUTH.require(p,'SOC_ANALYST','SECURITY_ADMIN','AUDITOR')
-            old=read_snapshot(ROOT/'storage/sira_console.db'); st.json(old['integrity']); st.json(old['events'])
+            old=read_snapshot(ROOT/'storage/sira_console.db'); st.json(old['integrity']); st.json(old['operational']); st.json(old['events'])
         except Exception: st.caption('Journal indisponible.')
     st.stop()
-trusted=snap['integrity']['valid'] is True
-if not trusted: st.error('Intégrité du journal invalide. Opérations désactivées.')
+trusted=snap['integrity']['valid'] is True and snap['operational']['valid'] is True
+if not trusted: st.error('Intégrité du journal ou cohérence opérationnelle invalide. Opérations désactivées.')
 refs=service.refs; stats=summarize(snap); analyst=p.role=='SOC_ANALYST'
 records={r['request_id']:r for r in snap['approvals']}
 risks=recorded_risks(snap['events'],integrity_valid=trusted)
@@ -181,10 +210,11 @@ def show_analysis(state):
     with st.expander('Facteurs du risque'):
         st.json(r.get('factors',{})); st.text(r.get('explanation',''))
     st.subheader('Décisions du Policy Engine')
-    table([{'Action':d['proposal']['action_name'],'Niveau':d['level'],'Décision':d['decision'],'Règle':d['rule_id'],'Risque action':d.get('action_risk'),'Résultat':d.get('disposition'),'Motif':d.get('reason')} for d in state.get('decisions',[])])
+    table([{'Action':d['proposal']['action_name'],'Niveau':d['level'],'Décision':d['decision'],'Règle':d['rule_id'],'Risque action':d.get('action_risk'),'Résultat':{'FOLLOWUP_NOT_EXECUTED':'Lecture complémentaire suggérée'}.get(d.get('disposition'),d.get('disposition')),'Motif':d.get('reason')} for d in state.get('decisions',[])])
     for i,d in enumerate(state.get('decisions',[])):
         with st.expander(f"{d['proposal']['action_name']} · {d['level']} · {i+1}"):
             st.json(d['proposal']['parameters']); st.text(d['proposal']['rationale']); st.json(d['proposal']['evidence_ids'])
+    st.caption('Les lectures complémentaires suggérées après la synthèse ne sont pas exécutées par le workflow.')
     with st.expander('Observations des outils',expanded=False): st.json(state.get('observations',[]))
     with st.expander('Trace du workflow'): st.text(' → '.join(state.get('trace',[])))
 
@@ -265,41 +295,49 @@ elif page=='Supervision HITL' and analyst:
     requests=state.get('requests',[])
     if state.get('status')=='WAITING_HUMAN' and requests:
         st.subheader('Demandes de revue')
-        pending=[r for r in requests if r['request_id'] in records and effective_status(records[r['request_id']])=='PENDING']
-        if not pending:
-            st.warning('Aucune demande encore en attente de décision. Actualisez le workflow pour constater son état final.')
-            if st.button('Clôturer la revue',disabled=not trusted):
-                try: service.settle_expired(p,selected); flash('info','Revue actualisée. Consultez les statuts enregistrés.')
-                except Exception as exc: flash('error',fail(exc))
-                st.rerun()
-        else:
-            with st.form('review_'+selected):
-                decisions={}; valid=True
-                for req in requests:
-                    rid=req['request_id']; rec=records.get(rid); proposal=req['proposal']
-                    with st.container(border=True):
-                        st.subheader(proposal['action_name']); st.caption(f"L2 · {state.get('incident_id')} · Risque action {req.get('action_risk')}/100")
-                        table([{'Paramètre':k,'Valeur':str(v)} for k,v in proposal['parameters'].items()]); st.text(proposal['rationale']); st.text('Preuves : '+', '.join(proposal['evidence_ids']))
-                        if rec:
-                            st.caption(f"{label_status(effective_status(rec))} · Échéance : {utc(rec['expires_at'])} · {max(0,int(rec['expires_at']-time.time()))} s restantes au dernier rafraîchissement")
-                            with st.expander('Référence de contrôle'): st.code(rec['binding'],language=None); st.code(rid,language=None)
-                        if rec and effective_status(rec)=='PENDING':
-                            choice=st.radio('Décision',['Approuver','Refuser'],index=None,horizontal=True,key='dec_'+rid)
-                            why=st.text_area('Justification',max_chars=500,key='why_'+rid)
-                            valid=valid and choice is not None and bool(why.strip())
-                            decisions[rid]={'decision':'approve' if choice=='Approuver' else 'reject','justification':why.strip()}
-                        else:
-                            # Parent resume requires all IDs; terminal records are skipped by backend.
-                            decisions[rid]={'decision':'reject','justification':'Statut terminal constaté ; aucune nouvelle décision humaine.'}
-                            if rec is None: valid=False; st.error('Demande indisponible.')
-                submit=st.form_submit_button('Enregistrer la revue',type='primary',disabled=not trusted,use_container_width=True)
-            if submit:
-                if not valid: st.error('Une décision et une justification sont requises pour chaque demande active.')
-                else:
-                    try:
-                        final=service.review(p,selected,decisions); statuses=[a['status'] for a in final.get('approvals',[])]; flash('success' if statuses and all(s=='APPROVED' for s in statuses) else 'info','Revue enregistrée : '+', '.join(label_status(s) for s in statuses)+'.')
+        try:
+            review_rows = service.review_items(p,selected)
+        except Exception as exc:
+            st.error('Revue indisponible : '+fail(exc))
+            review_rows = None
+        if review_rows is not None:
+            pending=[r for r in review_rows if effective_status(r)=='PENDING']
+            if not pending:
+                st.warning('Aucune demande encore en attente de décision. Actualisez le workflow pour constater son état final.')
+                if st.button('Clôturer la revue',disabled=not trusted):
+                    try: service.settle_expired(p,selected); flash('info','Revue actualisée. Consultez les statuts enregistrés.')
                     except Exception as exc: flash('error',fail(exc))
                     st.rerun()
+            else:
+                # Streamlit reruns on submit. Bind the form and widget keys to
+                # the rendered review, so old inputs cannot select a new view.
+                from core.approval_manager import digest
+                view_key = digest([selected, [(r['request_id'],r['binding'],r['proposal']) for r in review_rows]])
+                with st.form('review_'+view_key):
+                    decisions={}; valid=True
+                    for rec in review_rows:
+                        rid=rec['request_id']; proposal=rec['proposal']; widget_key=view_key+'_'+rid
+                        with st.container(border=True):
+                            st.subheader(proposal['action_name']); st.caption(f"L2 · {rec['incident_id']} · Risque action {rec.get('action_risk')}/100")
+                            table([{'Paramètre':k,'Valeur':str(v)} for k,v in proposal['parameters'].items()]); st.text(proposal['rationale']); st.text('Preuves : '+', '.join(proposal['evidence_ids']))
+                            st.caption(f"{label_status(effective_status(rec))} · Échéance : {utc(rec['expires_at'])} · {max(0,int(rec['expires_at']-time.time()))} s restantes au dernier rafraîchissement")
+                            with st.expander('Référence de contrôle'):
+                                st.caption('Empreinte de la proposition examinée'); st.code(rec['binding'],language=None); st.code(rid,language=None)
+                            if effective_status(rec)=='PENDING':
+                                choice=st.radio('Décision',['Approuver','Refuser'],index=None,horizontal=True,key='dec_'+widget_key)
+                                why=st.text_area('Justification',max_chars=500,key='why_'+widget_key)
+                                valid=valid and choice is not None and bool(why.strip())
+                                decisions[rid]={'decision':'approve' if choice=='Approuver' else 'reject','justification':why.strip(),'binding':rec['binding']}
+                            else:
+                                decisions[rid]={'decision':'reject','justification':'Statut terminal constaté ; aucune nouvelle décision humaine.','binding':rec['binding']}
+                    submit=st.form_submit_button('Enregistrer la revue',type='primary',disabled=not trusted,use_container_width=True)
+                if submit:
+                    if not valid: st.error('Une décision et une justification sont requises pour chaque demande active.')
+                    else:
+                        try:
+                            final=service.review(p,selected,decisions); statuses=[a['status'] for a in final.get('approvals',[])]; flash('success' if statuses and all(s=='APPROVED' for s in statuses) else 'info','Revue enregistrée : '+', '.join(label_status(s) for s in statuses)+'.')
+                        except Exception as exc: flash('error',fail(exc))
+                        st.rerun()
     st.subheader('Autorisations disponibles pour exécution')
     grants={a['request_id'] for a in state.get('approvals',[]) if a['status']=='APPROVED'} if state.get('status')=='COMPLETED' else set()
     eligible=[r for r in records.values() if r['request_id'] in grants and effective_status(r)=='APPROVED']
@@ -319,7 +357,8 @@ elif page=='Supervision HITL' and analyst:
                     except Exception as exc: flash('error',fail(exc))
                     st.rerun()
     st.subheader('Registre des demandes')
-    table([{'Incident':r['incident_id'],'Action':json.loads(r['proposal_json'])['action_name'],'Statut':label_status(effective_status(r)),'Expiration':utc(r['expires_at']),'Approbateur':r.get('approver_id') or '—','ID':r['request_id']} for r in records.values()])
+    reviewers = {e['details']['request_id']: e['details'].get('operator') for e in snap['events'] if e['type'] in {'APPROVAL_GRANTED','APPROVAL_REJECTED'} and e['details'].get('request_id')} if snap['integrity']['valid'] else {}
+    table([{'Incident':r['incident_id'],'Action':json.loads(r['proposal_json'])['action_name'],'Statut':label_status(effective_status(r)),'Expiration':utc(r['expires_at']),'Opérateur de revue':reviewers.get(r['request_id']) or '—','Acteur technique':r.get('approver_id') or '—','ID':r['request_id']} for r in records.values()])
 
 elif page=='Ressources & rollback':
     page_title('Ressources & rollback')
@@ -362,9 +401,12 @@ elif page=='Ressources & rollback':
 
 elif page=='Audit & traçabilité':
     page_title('Audit & traçabilité','Journal des décisions et opérations.')
-    integ=snap['integrity']; a,b,c,d=st.columns(4)
-    a.metric('Chaîne SHA-256','Valide' if integ['valid'] else 'Invalide'); b.metric('Événements',integ['count']); c.metric('Exécutions',stats['executed']); d.metric('Rollbacks',stats['restored'])
+    integ=snap['integrity']; op=snap['operational']; a,b,c,d,e=st.columns(5)
+    a.metric('Chaîne SHA-256','Valide' if integ['valid'] else 'Invalide'); b.metric('Événements',integ['count']); c.metric('Exécutions',stats['executed']); d.metric('Rollbacks',stats['restored']); e.metric('Cohérence opérationnelle','Valide' if op['valid'] else 'Invalide')
     if st.button('Vérifier l’intégrité'): st.rerun()
+    with st.expander('Contrôle de cohérence opérationnelle'):
+        st.json(op)
+        if op.get('legacy_baseline'): st.caption('Historique initial comparé à l’inventaire de référence d’origine.')
     with st.expander('Empreinte de référence et vérification d’ancre'):
         st.code(integ.get('head') or '—',language=None)
         anchor_file=st.file_uploader('Ancre JSON',type=['json'],key='anchor_upload')
@@ -377,12 +419,14 @@ elif page=='Audit & traçabilité':
                 verified=service.snapshot(p,anchor)['integrity']; st.success('Ancre retrouvée dans la chaîne.') if verified['valid'] and verified['anchor_match'] else st.error('Ancre non concordante ou journal invalide.')
             except Exception: st.error('Ancre invalide ou indisponible.')
         if integ['valid']: st.download_button('Exporter l’ancre',json.dumps({'count':integ['count'],'head':integ['head']},indent=2),'sira_anchor.json','application/json')
-    a,b,c=st.columns(3)
+    a,b,c,d=st.columns(4)
     with a: types=st.multiselect('Événements',sorted({e['type'] for e in snap['events']}),placeholder='Tous les événements')
-    with b: actors=st.multiselect('Acteurs',sorted({e['actor'] for e in snap['events']}),placeholder='Tous les acteurs')
-    with c: search=st.text_input('Incident / recherche',max_chars=128)
-    filtered=[e for e in reversed(snap['events']) if (not types or e['type'] in types) and (not actors or e['actor'] in actors) and (not search or search.lower() in json.dumps(e,ensure_ascii=False).lower())]
-    table([{'Séquence':e['seq'],'Date UTC':pretty_time(e['timestamp']),'Événement':e['type'],'Acteur':e['actor'],'Incident':e['details'].get('incident_id','—')} for e in filtered])
+    with b: actors=st.multiselect('Acteurs techniques',sorted({e['actor'] for e in snap['events']}),placeholder='Tous les acteurs')
+    with c: operators=st.multiselect('Opérateurs',sorted({e['details']['operator'] for e in snap['events'] if e['details'].get('operator')}),placeholder='Tous les opérateurs')
+    with d: search=st.text_input('Incident / recherche',max_chars=128)
+    filtered=[e for e in reversed(snap['events']) if (not types or e['type'] in types) and (not actors or e['actor'] in actors) and (not operators or e['details'].get('operator') in operators) and (not search or search.lower() in json.dumps(e,ensure_ascii=False).lower())]
+    table([{'Séquence':e['seq'],'Date UTC':pretty_time(e['timestamp']),'Événement':e['type'],'Acteur technique':e['actor'],'Opérateur':e['details'].get('operator') or '—','Incident':e['details'].get('incident_id','—')} for e in filtered])
+    st.caption('— : opération automatique ou identité humaine non enregistrée dans les traces historiques.')
     if filtered:
         seq=st.selectbox('Détail de l’événement',[e['seq'] for e in filtered]); event=next(e for e in filtered if e['seq']==seq)
         with st.container(border=True):
@@ -396,20 +440,7 @@ elif page=='Audit & traçabilité':
 elif page=='Administration' and p.role=='SECURITY_ADMIN':
     page_title('Administration','Comptes, politiques et configuration de sécurité.')
     st.subheader('Comptes et rôles'); table(AUTH.accounts(p))
-    with st.container(border=True):
-        st.subheader('Réinitialisation de mot de passe')
-        with st.form('reset_password',clear_on_submit=True):
-            target=st.selectbox('Compte',['analyste','auditeur','admin-securite']); current=st.text_input('Mot de passe administrateur',type='password',max_chars=128)
-            new=st.text_input('Nouveau mot de passe (12 caractères minimum)',type='password',max_chars=128); confirm=st.text_input('Confirmation',type='password',max_chars=128)
-            submit=st.form_submit_button('Mettre à jour',type='primary')
-        if submit:
-            if new!=confirm: st.error('Les mots de passe ne correspondent pas.')
-            else:
-                try:
-                    AUTH.reset_password(p,target,new,current)
-                    if target==p.username: clear_session(); st.rerun()
-                    flash('success','Mot de passe mis à jour. Les anciennes sessions du compte sont révoquées.'); st.rerun()
-                except Exception as exc: st.error(fail(exc))
+    st.caption('Chaque utilisateur gère son propre mot de passe dans Mon compte. La récupération des comptes est hors du périmètre de cette console.')
     st.subheader('Politique de sécurité')
     c=st.columns(3); c[0].metric('Validité des demandes',f"{refs.settings['security']['approval_timeout_seconds']//60} min"); c[1].metric('Blocage maximal',f"{refs.settings['security']['max_block_duration_minutes']} min"); c[2].metric('Décision par défaut',refs.policies['default_decision'])
     with st.expander('Permissions et règles contextuelles'): st.json(refs.policies)

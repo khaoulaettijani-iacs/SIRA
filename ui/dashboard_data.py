@@ -17,13 +17,18 @@ def effective_status(record, now=None):
     return status
 
 
-def read_snapshot(path, anchor=None):
+def read_snapshot(path, anchor=None, *, refs=None):
     """Consistent snapshot; SQLite read-only mode never creates missing files."""
     uri = Path(path).resolve().as_uri() + '?mode=ro'
     with closing(sqlite3.connect(uri, uri=True, timeout=5)) as conn:
         conn.row_factory = sqlite3.Row
         conn.execute('BEGIN')
         integrity = AuditLogger.verify_connection(conn)
+        from core.operational_integrity import verify_projection
+        if refs is None:
+            from core.reference_data import ReferenceData
+            refs = ReferenceData()
+        operational = verify_projection(conn,refs) if integrity['valid'] else {'valid':False,'reason':'AUDIT_INVALID','tables':[],'bad_seq':integrity['bad_seq']}
         integrity['anchor_match'] = None
         if anchor is not None:
             n = anchor['count']
@@ -39,7 +44,7 @@ def read_snapshot(path, anchor=None):
                 r[key] = json.loads(r[key])
         events = [{'seq':r['seq'], **json.loads(r['event']), 'hash':r['hash'], 'prev_hash':r['prev_hash']} for r in conn.execute('SELECT * FROM audit ORDER BY seq')]
         conn.rollback()
-    return dict(resources=resources, approvals=approvals, executions=executions, events=events, integrity=integrity)
+    return dict(resources=resources, approvals=approvals, executions=executions, events=events, integrity=integrity, operational=operational)
 
 
 def summarize(snapshot):

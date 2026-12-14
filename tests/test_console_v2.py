@@ -51,7 +51,7 @@ def test_checkpoint_reopen_review_execute_restore(setup):
     reopened=ConsoleService(path,model=DemoModel())
     try:
         assert reopened.run_state(a,thread)['status']=='WAITING_HUMAN'
-        final=reopened.review(a,thread,{rid:{'decision':'approve','justification':'Reviewed test fixture.'}})
+        final=reopened.review(a,thread,{rid:{'decision':'approve','justification':'Reviewed test fixture.','binding':state['requests'][0]['binding']}})
         assert final['approvals'][0]['status']=='APPROVED'
         assert reopened.snapshot(a)['executions']==[]
         result=reopened.execute(a,thread,rid)

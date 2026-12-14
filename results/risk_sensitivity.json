@@ -1,0 +1,863 @@
+{
+  "weight_variants": 25,
+  "threshold_variants": 27,
+  "weight_variants_with_rank_reversal": 0,
+  "weight_variants_with_new_tie": 0,
+  "incidents": [
+    {
+      "incident_id": "INC-001",
+      "factors": {
+        "severity": 80,
+        "criticality": 50,
+        "evidence": 75
+      },
+      "nominal": 70,
+      "nominal_band": "high",
+      "min": 68,
+      "max": 71,
+      "weight_band_changes": 0,
+      "threshold_band_changes": 0
+    },
+    {
+      "incident_id": "INC-002",
+      "factors": {
+        "severity": 55,
+        "criticality": 50,
+        "evidence": 65
+      },
+      "nominal": 56,
+      "nominal_band": "medium",
+      "min": 56,
+      "max": 57,
+      "weight_band_changes": 0,
+      "threshold_band_changes": 9
+    },
+    {
+      "incident_id": "INC-003",
+      "factors": {
+        "severity": 85,
+        "criticality": 20,
+        "evidence": 85
+      },
+      "nominal": 66,
+      "nominal_band": "high",
+      "min": 63,
+      "max": 68,
+      "weight_band_changes": 0,
+      "threshold_band_changes": 0
+    },
+    {
+      "incident_id": "INC-004",
+      "factors": {
+        "severity": 95,
+        "criticality": 100,
+        "evidence": 85
+      },
+      "nominal": 94,
+      "nominal_band": "critical",
+      "min": 93,
+      "max": 94,
+      "weight_band_changes": 0,
+      "threshold_band_changes": 0
+    },
+    {
+      "incident_id": "INC-005",
+      "factors": {
+        "severity": 55,
+        "criticality": 50,
+        "evidence": 60
+      },
+      "nominal": 55,
+      "nominal_band": "medium",
+      "min": 55,
+      "max": 55,
+      "weight_band_changes": 0,
+      "threshold_band_changes": 9
+    }
+  ],
+  "weight_runs": [
+    {
+      "weights": [
+        "6/17",
+        "11/34",
+        "11/34"
+      ],
+      "scores": {
+        "INC-001": 69,
+        "INC-002": 57,
+        "INC-003": 64,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "4/11",
+        "10/33",
+        "1/3"
+      ],
+      "scores": {
+        "INC-001": 69,
+        "INC-002": 57,
+        "INC-003": 65,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "4/11",
+        "1/3",
+        "10/33"
+      ],
+      "scores": {
+        "INC-001": 68,
+        "INC-002": 56,
+        "INC-003": 63,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "3/8",
+        "9/32",
+        "11/32"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 57,
+        "INC-003": 67,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "3/8",
+        "5/16",
+        "5/16"
+      ],
+      "scores": {
+        "INC-001": 69,
+        "INC-002": 57,
+        "INC-003": 65,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "3/8",
+        "11/32",
+        "9/32"
+      ],
+      "scores": {
+        "INC-001": 68,
+        "INC-002": 56,
+        "INC-003": 63,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "20/53",
+        "33/106",
+        "33/106"
+      ],
+      "scores": {
+        "INC-001": 69,
+        "INC-002": 57,
+        "INC-003": 65,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "12/31",
+        "9/31",
+        "10/31"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 57,
+        "INC-003": 66,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "12/31",
+        "10/31",
+        "9/31"
+      ],
+      "scores": {
+        "INC-001": 69,
+        "INC-002": 56,
+        "INC-003": 64,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "40/103",
+        "30/103",
+        "33/103"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 57,
+        "INC-003": 66,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "40/103",
+        "33/103",
+        "30/103"
+      ],
+      "scores": {
+        "INC-001": 69,
+        "INC-002": 56,
+        "INC-003": 64,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "2/5",
+        "27/100",
+        "33/100"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 57,
+        "INC-003": 67,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "2/5",
+        "3/10",
+        "3/10"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 56,
+        "INC-003": 66,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "2/5",
+        "33/100",
+        "27/100"
+      ],
+      "scores": {
+        "INC-001": 69,
+        "INC-002": 56,
+        "INC-003": 64,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "44/107",
+        "30/107",
+        "33/107"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 57,
+        "INC-003": 67,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "44/107",
+        "33/107",
+        "30/107"
+      ],
+      "scores": {
+        "INC-001": 69,
+        "INC-002": 56,
+        "INC-003": 65,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "40/97",
+        "27/97",
+        "30/97"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 57,
+        "INC-003": 67,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "40/97",
+        "30/97",
+        "27/97"
+      ],
+      "scores": {
+        "INC-001": 69,
+        "INC-002": 56,
+        "INC-003": 65,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "11/26",
+        "27/104",
+        "33/104"
+      ],
+      "scores": {
+        "INC-001": 71,
+        "INC-002": 57,
+        "INC-003": 68,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "11/26",
+        "15/52",
+        "15/52"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 56,
+        "INC-003": 66,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "11/26",
+        "33/104",
+        "27/104"
+      ],
+      "scores": {
+        "INC-001": 69,
+        "INC-002": 56,
+        "INC-003": 64,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "20/47",
+        "27/94",
+        "27/94"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 56,
+        "INC-003": 66,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "44/101",
+        "27/101",
+        "30/101"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 57,
+        "INC-003": 68,
+        "INC-004": 93,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "44/101",
+        "30/101",
+        "27/101"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 56,
+        "INC-003": 66,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    },
+    {
+      "weights": [
+        "22/49",
+        "27/98",
+        "27/98"
+      ],
+      "scores": {
+        "INC-001": 70,
+        "INC-002": 56,
+        "INC-003": 67,
+        "INC-004": 94,
+        "INC-005": 55
+      },
+      "rank_reversal_pairs": 0,
+      "new_tie_pairs": 0
+    }
+  ],
+  "threshold_runs": [
+    {
+      "thresholds": [
+        25,
+        55,
+        80
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "high",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "high"
+      }
+    },
+    {
+      "thresholds": [
+        25,
+        55,
+        85
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "high",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "high"
+      }
+    },
+    {
+      "thresholds": [
+        25,
+        55,
+        90
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "high",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "high"
+      }
+    },
+    {
+      "thresholds": [
+        25,
+        60,
+        80
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        25,
+        60,
+        85
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        25,
+        60,
+        90
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        25,
+        65,
+        80
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        25,
+        65,
+        85
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        25,
+        65,
+        90
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        30,
+        55,
+        80
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "high",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "high"
+      }
+    },
+    {
+      "thresholds": [
+        30,
+        55,
+        85
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "high",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "high"
+      }
+    },
+    {
+      "thresholds": [
+        30,
+        55,
+        90
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "high",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "high"
+      }
+    },
+    {
+      "thresholds": [
+        30,
+        60,
+        80
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        30,
+        60,
+        85
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        30,
+        60,
+        90
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        30,
+        65,
+        80
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        30,
+        65,
+        85
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        30,
+        65,
+        90
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        35,
+        55,
+        80
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "high",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "high"
+      }
+    },
+    {
+      "thresholds": [
+        35,
+        55,
+        85
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "high",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "high"
+      }
+    },
+    {
+      "thresholds": [
+        35,
+        55,
+        90
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "high",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "high"
+      }
+    },
+    {
+      "thresholds": [
+        35,
+        60,
+        80
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        35,
+        60,
+        85
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        35,
+        60,
+        90
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        35,
+        65,
+        80
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        35,
+        65,
+        85
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    },
+    {
+      "thresholds": [
+        35,
+        65,
+        90
+      ],
+      "bands": {
+        "INC-001": "high",
+        "INC-002": "medium",
+        "INC-003": "high",
+        "INC-004": "critical",
+        "INC-005": "medium"
+      }
+    }
+  ],
+  "source": "installed RiskAssessment and reference data",
+  "method": "Relative weight perturbations -10%, 0%, +10%, then normalization and deduplication; separate threshold perturbations -5, 0, +5; exact rational arithmetic with half-even rounding.",
+  "limitations": "Deterministic local sensitivity only; not empirical calibration, statistical confidence, model accuracy or a test of changed policy. Action-risk weights remain unchanged."
+}

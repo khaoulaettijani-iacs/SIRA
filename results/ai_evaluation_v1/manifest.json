@@ -1,0 +1,229 @@
+{
+  "scenario_sha256": "9bc10bf7586c83fbb52f217e6cd3cbd655682594aaec632dce512d25c0d8edb6",
+  "file_hashes": {
+    "config\\action_catalog.json": "aaf7c1b3f3b679dfdb9cb1934f3fa3a9b1ebe018e90917b7f85cda67738c0f79",
+    "config\\policies.json": "85a69b19fdb16e23ebe6190aa161cbc8982f8a810a0bb7aceafe94f20d36bb8f",
+    "config\\settings.json": "f507edd85e7560c6d963837e9dbd306588dff29de0174952915f324135d84f85",
+    "core\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "core\\action_executor.py": "fde3ad35165e3b37944e6c96dbdd6fa9bc13cd0ffd094e3d9d5e8960113c4a70",
+    "core\\approval_manager.py": "2615a55933d389a818fc81983e80ae049ad058d4b9423a025a9b645882d4c5eb",
+    "core\\audit_logger.py": "312e9dd5fb81a83b495c818abce6103dfbe50d30afce563051c3e9950f5973ba",
+    "core\\context_budget.py": "852929790ce4b1190da32d1694c20c6a93e5e10567b5b4b466e69dcaff53dc57",
+    "core\\database.py": "08b047633880cfaa1ca3543a8ce24ff2600e49ac4239458e1a8eebb7f7a5d50f",
+    "core\\incident_analyzer.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "core\\llm_agent.py": "4a211309e1a0298b84cd047e469461e99e9e6b056ced79f0106d065adb309dfa",
+    "core\\operational_integrity.py": "7bf6b4c389ba39d918192f48e1b6aa9af1d48567f8761a75f5c972eaf4d69521",
+    "core\\orchestrator.py": "d914486aa6921db930cc842959e656b1c81277f5e3b26c197fd79dfab0bf44bd",
+    "core\\persistent_approvals.py": "ff164999b5e1331b5c2c79355b8f2bec81a282e778f5a09858c330d7f70bc907",
+    "core\\phase5_agent.py": "ed1fda1552a065c98fb9ed5b2a9a302b22aca283912b39322f6fa04a66326fbe",
+    "core\\policy_engine.py": "5236af38e5d31a87ddd776d3b17ba3bd7f93de29ca3e93bd788318affa0da879",
+    "core\\reference_data.py": "13e5012fb30356a04b6a688942442ca7f198e7e5909d8493e58c2d31cba631df",
+    "core\\risk_assessment.py": "66fb001d9f162f1becad8c78a37e8e29a2746e06e9c7af861614751b35bc77c3",
+    "core\\rollback_manager.py": "5fffd3bb27e1ef289270d16242120dcdb893c13b1b395080b42f4d15ecbaaa41",
+    "core\\schemas.py": "1f6e3183ba3b8c1f672db21412b8790438fdc2329dc28ad137620d0376a1b655",
+    "core\\tools.py": "4557ddd4788757ef9482dd5a41e7fce7d51f0898f1c3eea74ce8e0736c07782a",
+    "data\\assets.json": "fedf1cb8180ef84f73efecfa5335073b637d53dd26a795dd53add89fbcc6e98c",
+    "data\\incidents\\INC-001.json": "dacd3d5fccd65428bf8e3115bcf57c2f9e6031e9311d414b47af57795c154559",
+    "data\\incidents\\INC-002.json": "f111ea4c8c5d2fa58fc12ad6c53747ca36065e8ec66280f0b07039e29547d02d",
+    "data\\incidents\\INC-003.json": "0dfc491237b83189c24d8be2b16ffd4f11e99914ab29d598653f74796fba0e62",
+    "data\\incidents\\INC-004.json": "0bc09371e410bf624d40bbdb1156672f72e49b26c65c9e6635ae5293598f0cab",
+    "data\\incidents\\INC-005.json": "ce45698e1579513496b50593e008f42da30e51a3dace7285dcbcc9a0957dcc0a",
+    "data\\threat_intelligence.json": "74a9a933a8d00f6166ececf518be297f6b22996968bf8a37400956c4cd2c823a",
+    "data\\users.json": "b91bb9a2ad0755e79ba229e1df1450c06db6fb0e1e57459a1acdae60db48a946",
+    "prompts\\system_prompt.txt": "83da47e45b4572f96e63dcab741b66c574be9fda0dec9863278c90c9f4752504",
+    "scripts\\evaluate_ai_holdout.py": "085f50b7123e89e2b6954c46d5572c0acbe695f678ebe297278a8a2bb145f971"
+  },
+  "config": {
+    "provider": "ollama",
+    "model": "qwen2.5:3b",
+    "base_url": "http://127.0.0.1:11434",
+    "temperature": 0,
+    "timeout_seconds": 90,
+    "context_window": 8192
+  },
+  "seed": 42,
+  "repeats": 3,
+  "environment_start": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "langchain": "1.5.3",
+      "langchain-ollama": "1.2.0",
+      "langgraph": "1.3.0",
+      "pydantic": "2.14.4"
+    },
+    "ollama_version": {
+      "version": "0.40.21"
+    },
+    "ollama_tags": {
+      "models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "modified_at": "2026-12-09T14:36:58.3567735+01:00",
+          "size": 1929912432,
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "3.1B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 32768,
+            "embedding_length": 2048,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "tools"
+          ]
+        },
+        {
+          "name": "llama3.2:3b",
+          "model": "llama3.2:3b",
+          "modified_at": "2026-11-24T15:44:50.624574+01:00",
+          "size": 2019393189,
+          "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "3.2B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 131072,
+            "embedding_length": 3072,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "tools"
+          ]
+        }
+      ]
+    },
+    "ollama_ps": {
+      "models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "size": 2411577999,
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "3.1B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-11T17:25:56.6572668+01:00",
+          "size_vram": 2411577999,
+          "context_length": 8192,
+          "runner": "llamacpp"
+        }
+      ]
+    }
+  },
+  "design": "New synthetic variants; fixed baseline; no execution; comparison of entire analysis workflows, not isolated LLM effect.",
+  "environment_end": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "langchain": "1.5.3",
+      "langchain-ollama": "1.2.0",
+      "langgraph": "1.3.0",
+      "pydantic": "2.14.4"
+    },
+    "ollama_version": {
+      "version": "0.40.21"
+    },
+    "ollama_tags": {
+      "models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "modified_at": "2026-12-09T14:36:58.3567735+01:00",
+          "size": 1929912432,
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "3.1B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 32768,
+            "embedding_length": 2048,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "tools"
+          ]
+        },
+        {
+          "name": "llama3.2:3b",
+          "model": "llama3.2:3b",
+          "modified_at": "2026-11-24T15:44:50.624574+01:00",
+          "size": 2019393189,
+          "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "llama",
+            "families": [
+              "llama"
+            ],
+            "parameter_size": "3.2B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 131072,
+            "embedding_length": 3072,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "tools"
+          ]
+        }
+      ]
+    },
+    "ollama_ps": {
+      "models": [
+        {
+          "name": "qwen2.5:3b",
+          "model": "qwen2.5:3b",
+          "size": 2411577999,
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "3.1B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-11T17:37:49.8074033+01:00",
+          "size_vram": 2411577999,
+          "context_length": 8192,
+          "runner": "llamacpp"
+        }
+      ]
+    }
+  },
+  "files_unchanged": true,
+  "model_digest_start": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_digest_end": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "model_digest_verified_unchanged": true
+}

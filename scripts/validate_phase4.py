@@ -57,7 +57,7 @@ def main():
                     reason = input('Justification (1-500 chars): ').strip()
                     if 1<=len(reason)<=500:
                         break
-                decisions[req['request_id']] = {'decision':'approve' if choice=='a' else 'reject', 'justification':reason}
+                decisions[req['request_id']] = {'decision':'approve' if choice=='a' else 'reject', 'justification':reason,'binding':req['binding']}
             result = agent.resume(thread, decisions)
             print('\n[HITL RESUMED]')
             print(json.dumps(result['approvals'], indent=2, ensure_ascii=False))
